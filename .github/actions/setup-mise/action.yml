@@ -1,0 +1,36 @@
+name: Set up pinned mise
+description: Install the repository's exact mise CLI and verify PATH
+inputs:
+  install:
+    description: Install configured tools
+    default: "true"
+  cache:
+    description: Cache mise tools
+    default: "true"
+  cache_key:
+    description: Optional custom mise-action cache key
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Read mise version
+      id: version
+      shell: bash
+      run: |
+        source "$GITHUB_WORKSPACE/bin/lib/mise-version.sh"
+        version=$(read_mise_version "$GITHUB_WORKSPACE/config/mise.version")
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - name: Install mise
+      uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      with:
+        version: ${{ steps.version.outputs.version }}
+        install: ${{ inputs.install }}
+        cache: ${{ inputs.cache }}
+        cache_key: ${{ inputs.cache_key }}
+    - name: Verify selected mise CLI
+      shell: bash
+      env:
+        EXPECTED_MISE_VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        source "$GITHUB_WORKSPACE/bin/lib/mise-version.sh"
+        verify_mise_version "$EXPECTED_MISE_VERSION"

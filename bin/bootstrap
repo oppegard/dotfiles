@@ -6,6 +6,8 @@ BOOTSTRAP_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_ROOT="$(dirname "$BOOTSTRAP_DIR")"
 # shellcheck source=bin/lib/dotf-common.sh
 source "$BOOTSTRAP_DIR/lib/dotf-common.sh"
+# shellcheck source=bin/lib/mise-version.sh
+source "$BOOTSTRAP_DIR/lib/mise-version.sh"
 
 is_macos() {
 	[ "$(uname -s)" = "Darwin" ]
@@ -86,12 +88,20 @@ bootstrap_homebrew() {
 
 bootstrap_mise() {
 	debug "Bootstrapping mise..."
-	if ! ensure_mise_env; then
-		announce "Installing mise"
-		curl -fsSL https://mise.run | sh
+	local expected
+	expected=$(read_mise_version "$DOTFILES_ROOT/config/mise.version") || return 1
+	export MISE_SELF_UPDATE_AUTO=false
+	export PATH="$HOME/.local/bin:$PATH"
+	hash -r
+	if ! verify_mise_version "$expected" 2>/dev/null; then
+		announce "Installing mise $expected"
+		curl -fsSL https://mise.run | MISE_VERSION="v$expected" MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh || return 1
+		hash -r
 		export MISE_AUTO_ENV=true
 	fi
-	ensure_mise_env
+	verify_mise_version "$expected" || return 1
+	ensure_mise_env || return 1
+	verify_mise_version "$expected"
 }
 
 mise_bootstrap() {
