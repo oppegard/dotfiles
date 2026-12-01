@@ -37,5 +37,17 @@ jobs:
           cache: true
           install: true
 
+      - name: Check project mise lockfile
+        env:
+          MISE_LOCKED_SCOPES: project
+        run: mise lock --check --platform linux-x64,macos-arm64
+
+      - name: Check global mise lockfile
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}/files/home/.config/mise
+          MISE_AUTO_ENV: "false"
+          MISE_ENV: ""
+        run: mise lock --check --global --platform linux-x64,macos-arm64
+
       - name: Run lint
         run: mise run lint -- --github-annotations
