@@ -1,8 +1,8 @@
-[bootstrap.macos.defaults."com.example.dotfiles-mise-test"]
+[bootstrap.settings.macos.defaults."com.example.dotfiles-mise-test"]
 boolean = true
 
 
-[[bootstrap.macos.defaults_entries]]
+[[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
 host = "current"
 key = "com.example.dotfiles-mise-test.modifiermapping"

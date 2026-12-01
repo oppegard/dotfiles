@@ -300,14 +300,14 @@ class MacosDefaultsAudit
     current_host_candidates = differences.select { |entry| entry["classification"] == "mise_current_host_candidate" }
     lines = ["# Review each entry before copying it to files/home/.config/mise/config.macos.toml.", "# Generated from live preference snapshots; this file is not managed state.", ""]
     candidates.group_by { |entry| entry["domain"] }.sort.each do |domain, entries|
-      lines << "[bootstrap.macos.defaults.#{toml_string(domain)}]"
+      lines << "[bootstrap.settings.macos.defaults.#{toml_string(domain)}]"
       entries.sort_by { |entry| entry["key"] }.each do |entry|
         lines << "#{toml_string(entry["key"])} = #{toml_value(entry.fetch("current"))}"
       end
       lines << ""
     end
     current_host_candidates.sort_by { |entry| [entry["domain"], entry["key"]] }.each do |entry|
-      lines << "[[bootstrap.macos.defaults_entries]]"
+      lines << "[[bootstrap.settings.macos.defaults_entries]]"
       lines << "domain = #{toml_string(entry["domain"])}"
       lines << "key = #{toml_string(entry["key"])}"
       lines << 'host = "current"'

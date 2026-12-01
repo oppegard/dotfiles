@@ -2,7 +2,7 @@ min_version = "2026.10.24"
 
 
 [settings]
-auto_update = true
+self_update.auto = true
 dotfiles.default_mode = "symlink"
 dotfiles.root = "~/.dotfiles"
 experimental = true

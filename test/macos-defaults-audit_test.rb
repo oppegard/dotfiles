@@ -30,6 +30,8 @@ class MacosDefaultsAuditTest < Minitest::Test
       assert_equal "unsupported_complex_value", classifications.fetch("Unsupported")
 
       candidates = File.read(File.join(directory, "mise-candidates.toml"))
+      assert_includes candidates, "[bootstrap.settings.macos.defaults."
+      assert_includes candidates, "[[bootstrap.settings.macos.defaults_entries]]"
       assert_includes candidates, "NewScalar"
       assert_includes candidates, "HostOnly"
       assert_includes candidates, "Complex"

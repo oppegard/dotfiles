@@ -1,3 +1,6 @@
+min_version = "2026.11.8"
+
+
 [bootstrap.packages]
 "brew:bash" = "latest"
 "brew:git" = "latest"
@@ -37,11 +40,11 @@ group = "wheel"
 mode = "0755"
 
 
-[bootstrap.macos.trackpad]
+[bootstrap.settings.macos.trackpad]
 tap_to_click = true
 
 
-[bootstrap.macos.defaults]
+[bootstrap.settings.macos.defaults]
 "NSGlobalDomain" = {
   AppleShowScrollBars = "Always",
   AppleKeyboardUIMode = 2,  # Enable keyboard navigation with Tab and Shift-Tab.
@@ -120,21 +123,21 @@ tap_to_click = true
 
 
 # Clear native modifier mappings; Karabiner owns Caps Lock to Control.
-[[bootstrap.macos.defaults_entries]]  # Default keyboard mapping
+[[bootstrap.settings.macos.defaults_entries]]  # Default keyboard mapping
 domain = "NSGlobalDomain"
 key = "com.apple.keyboard.modifiermapping.0-0-0"
 host = "current"
 value = []
 
 
-[[bootstrap.macos.defaults_entries]]  # Lofree Flow84 (VID 0x05AC, PID 0x024F)
+[[bootstrap.settings.macos.defaults_entries]]  # Lofree Flow84 (VID 0x05AC, PID 0x024F)
 domain = "NSGlobalDomain"
 key = "com.apple.keyboard.modifiermapping.1452-591-0"
 host = "current"
 value = []
 
 
-[[bootstrap.macos.defaults_entries]]  # Keychron Q1 Pro (VID 0x3434, PID 0x0610)
+[[bootstrap.settings.macos.defaults_entries]]  # Keychron Q1 Pro (VID 0x3434, PID 0x0610)
 domain = "NSGlobalDomain"
 key = "com.apple.keyboard.modifiermapping.13364-1552-0"
 host = "current"
