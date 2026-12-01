@@ -1,6 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v2.7.0/hk@2.7.0#/Config.pkl"
+amends "hk:/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.7.0/hk@2.7.0#/Builtins.pkl"
+import "hk:/Builtins.pkl"
 
 local bash_exclude = List("Alfred/**/**", "vendor/**/**")
 steps {
