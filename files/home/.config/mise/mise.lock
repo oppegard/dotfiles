@@ -276,13 +276,13 @@ ruby_build_repo = "https://github.com/rbenv/ruby-build.git"
 ruby_install = "false"
 
 [tools.ruby."platforms.linux-x64"]
-checksum = "sha256:7e74db7ddb8f44f534fa4937d98b6d1691e053c5c190af6d130464b0467e87c4"
-url = "https://github.com/jdx/ruby/releases/download/4.0.9-1/ruby-4.0.9.x86_64_linux.tar.gz"
+checksum = "sha256:d3efe508b2d221a7c0ebb8a35546f0a7456d64c3f763ea7ff239849035c30c6d"
+url = "https://github.com/jdx/ruby/releases/download/4.0.9-2/ruby-4.0.9.x86_64_linux.tar.gz"
 provenance = "github-attestations"
 
 [tools.ruby."platforms.macos-arm64"]
-checksum = "sha256:6eca5d2aaf6bb6c805daa31b4139a3c974526f41dae990ab0cef0ee3db8ea5d1"
-url = "https://github.com/jdx/ruby/releases/download/4.0.9-1/ruby-4.0.9.macos.tar.gz"
+checksum = "sha256:c0d55bcddfe1cca4c3c398a1100d598547bf8f53b3e49d9518bd1834bc70670c"
+url = "https://github.com/jdx/ruby/releases/download/4.0.9-2/ruby-4.0.9.macos.tar.gz"
 provenance = "github-attestations"
 
 [[tools.shellcheck]]
