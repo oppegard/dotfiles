@@ -28,3 +28,4 @@ front-matter-title-pattern = "^(name|title):"
 "docs/plans/20261001-git-tab-completion-regression.md" = ["MD057"]
 "docs/research/20260917-macos-27-menu-bar-order-automation.md" = ["MD057"]
 "files/home/.codex/AGENTS.md" = ["MD025"]
+"files/home/.codex/pstack-models.md" = ["MD025"]

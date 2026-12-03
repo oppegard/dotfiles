@@ -9,7 +9,8 @@
   `(#<PR number>)` suffix when a skill or tool supplies or rewrites the title.
 - Before implementing a significant change, write a plan and get approval.
 - At session start, read every `AGENTS.md` from the working directory
-  through the filesystem root.
+  through the filesystem root. Skip any `AGENTS.md` that is the same file
+  as a `CLAUDE.md` already loaded.
 - Ask me about material decisions that repository context does not
   resolve. Use your structured question tool if you have one. Proceed
   on low-risk choices.
@@ -58,14 +59,14 @@ before the corresponding work:
 
 Provider-qualified per-role choices. Read the installed pstack provider-dispatch reference before dispatching a configured role. Every documented role remains present. `inherit-parent` and `auto` use the parent model natively and still count as one panel lane.
 
-feature, refactoring: codex:gpt-6.2-sol@high
+feature, refactoring: claude:opus@high
 bug-fix: codex:gpt-6.2-sol@high
 perf-issue: codex:gpt-6.2-sol@high
 hillclimb: codex:gpt-6.2-sol@high
 judgment and prose: inherit-parent
-arena runners: inherit-parent, codex:gpt-6.2-sol@high
-arena cross-judge pool: claude:opus@high, inherit-parent, codex:gpt-6.2-sol@high
-swarm workers: codex:gpt-6.2-sol@high
+arena runners: codex:gpt-6.2-astra@xhigh, claude:fable@medium
+arena cross-judge pool: claude:opus@high, codex:gpt-6.2-astra@xhigh, claude:fable@medium
+swarm workers: claude:opus@high
 interrogate reviewers: claude:opus@high, codex:gpt-6.2-sol@high
 codex writer sandbox: bounded
 <!-- pstack:models:end -->
