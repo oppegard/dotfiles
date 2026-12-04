@@ -49,6 +49,7 @@ tap_to_click = true
   NSAutomaticDashSubstitutionEnabled = false,  # Do not replace double hyphens with smart dashes automatically.
   NSAutomaticQuoteSubstitutionEnabled = false,  # Do not replace straight quotes with smart quotes automatically.
   NSAutomaticSpellingCorrectionEnabled = false,  # Do not correct spelling automatically.
+  NSWindowShouldDragOnGesture = true,  # Move windows by ctrl+cmd+click anywhere in window.
 }
 
 "com.apple.Music" = {
