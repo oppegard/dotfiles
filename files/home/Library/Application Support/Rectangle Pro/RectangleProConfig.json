@@ -4,8 +4,8 @@
     "SUEnableAutomaticChecks" : {
       "bool" : true
     },
-    "adjacentResizeScreenEdge" : {
-      "int" : 0
+    "actionAdjacentResizing" : {
+      "int" : 2
     },
     "adjacentResizing" : {
       "int" : 0
@@ -13,160 +13,46 @@
     "allowAnyShortcut" : {
       "bool" : true
     },
-    "almostMaximizeHeight" : {
-      "float" : 0
-    },
-    "almostMaximizeWidth" : {
-      "float" : 0
-    },
-    "altThirdCycle" : {
-      "int" : 0
-    },
-    "alternateDefaultShortcuts" : {
-      "bool" : false
-    },
-    "alternateGestureShortcuts" : {
-      "bool" : false
-    },
-    "alwaysAccountForStage" : {
-      "int" : 0
-    },
-    "alwaysAllowThrow" : {
-      "int" : 0
-    },
     "analogAdjacentResizing" : {
-      "int" : 0
-    },
-    "appLayoutsHideOtherApps" : {
-      "int" : 0
+      "int" : 2
     },
     "appSpecs" : {
       "string" : "[]"
     },
     "applyGapToEdges" : {
-      "int" : 0
-    },
-    "attemptMatchOnNextPrevDisplay" : {
-      "int" : 0
+      "int" : 2
     },
     "autoRestartOnWake" : {
-      "int" : 0
+      "bool" : false
     },
-    "cascadeHeight" : {
-      "int" : 0
-    },
-    "cascadeWidth" : {
-      "int" : 0
-    },
-    "centerFixedDimensions" : {
-      "int" : 0
-    },
-    "centerHalfCycles" : {
-      "int" : 0
-    },
-    "centeredDirectionalMove" : {
-      "int" : 0
-    },
-    "checkAnimationUnsnap" : {
-      "int" : 0
-    },
-    "checkFullScreen" : {
-      "int" : 0
-    },
-    "clickMoveMouseButton" : {
-      "int" : 0
-    },
-    "clickResizeMouseButton" : {
-      "int" : 0
-    },
-    "contextMenuModifiers" : {
-      "int" : 0
+    "autoSaveRestoreDisplayLayout" : {
+      "int" : 2
     },
     "contextMenuShortcut" : {
       "string" : "null"
     },
-    "cornerSnapAreaSize" : {
-      "float" : 20
-    },
-    "cursorGestures" : {
-      "int" : 0
-    },
-    "curtainChangeSize" : {
-      "int" : 0
-    },
     "cycleSizesIsChanged" : {
       "bool" : false
     },
-    "defaultLayoutExclusion" : {
-      "int" : 98318
-    },
     "disabledApps" : {
-
-    },
-    "dockDetection" : {
-      "int" : 0
-    },
-    "dockSizePollSeconds" : {
-      "double" : 0
-    },
-    "doubleClickTitleBar" : {
-      "int" : 0
-    },
-    "doubleClickTitleBarIgnoredApps" : {
-
-    },
-    "doubleClickTitleBarRestore" : {
-      "int" : 0
-    },
-    "dragFromStage" : {
-      "int" : 0
-    },
-    "dropPaneLocation" : {
-      "int" : 0
-    },
-    "dropPaneModifier" : {
-      "int" : 0
+      "string" : "[\"pl.maketheweb.cleanshotx\"]"
     },
     "enhancedUI" : {
       "int" : 1
     },
-    "fillLeftRightVersion" : {
-      "int" : 2
-    },
-    "focusRefreshBehavior" : {
-      "int" : 0
-    },
     "footprintAlpha" : {
-      "float" : 0.3
-    },
-    "footprintAnimationDurationMultiplier" : {
-      "float" : 0
-    },
-    "footprintBorderWidth" : {
-      "float" : 2
-    },
-    "footprintColor" : {
-
-    },
-    "footprintFade" : {
-      "int" : 0
+      "double" : 0.30000001192092896
     },
     "gapSize" : {
-      "double" : 8
+      "double" : 0
     },
     "gestures" : {
-      "string" : "[1,{\"trail\":4,\"flags\":0},10,{\"trail\":2,\"flags\":0},19,{\"trail\":2,\"flags\":0},11,{\"trail\":1,\"flags\":0},35,{\"trail\":0,\"flags\":0},0,{\"trail\":3,\"flags\":0},2,{\"trail\":1,\"flags\":0}]"
-    },
-    "hapticFeedbackOnSnap" : {
-      "int" : 0
+      "string" : "[188,{\"trail\":3,\"flags\":786432},1,{\"trail\":4,\"flags\":0},35,{\"trail\":0,\"flags\":0},189,{\"trail\":4,\"flags\":786432},11,{\"trail\":1,\"flags\":0},19,{\"trail\":2,\"flags\":0},10,{\"trail\":2,\"flags\":0},4,{\"trail\":3,\"flags\":0},0,{\"trail\":3,\"flags\":0},5,{\"trail\":4,\"flags\":0},2,{\"trail\":1,\"flags\":0}]"
     },
     "helperRelaunch" : {
       "int" : 1
     },
     "hideMenubarIcon" : {
-      "bool" : false
-    },
-    "hideReticleRectangles" : {
       "bool" : false
     },
     "hookshotStatusIcon" : {
@@ -175,383 +61,80 @@
     "iCloudSync" : {
       "int" : 1
     },
-    "iconDrawing" : {
-      "int" : 3
-    },
-    "ignoreBehavior" : {
-      "int" : 0
-    },
-    "ignoreDock" : {
-      "int" : 0
-    },
-    "ignoredSnapAreas" : {
-      "int" : 0
-    },
-    "keyboardShortcutsEnabled" : {
-      "int" : 0
-    },
     "landscapeSnapAreas" : {
-      "string" : "[8,{\"action\":14},7,{\"compound\":-9},1,{\"action\":15},4,{\"compound\":-2},3,{\"action\":16},6,{\"action\":13},5,{\"compound\":-3}]"
-    },
-    "launchOnLogin" : {
-      "bool" : true
-    },
-    "layoutSaveType" : {
-      "int" : 2
-    },
-    "lockstepResizeOnScreenEdge" : {
-      "int" : 0
-    },
-    "longReticleSpec" : {
-
-    },
-    "longshotDist" : {
-      "float" : 200
-    },
-    "mainReticleSpec" : {
-
-    },
-    "manualSpecs" : {
-
-    },
-    "maximizeAcrossDisplays" : {
-      "int" : 0
-    },
-    "menuActionVisibility" : {
-
-    },
-    "menuAppSpecVisibility" : {
-
+      "string" : "[5,{\"compound\":-3},8,{\"action\":14},3,{\"action\":16},4,{\"compound\":-2},1,{\"action\":15},6,{\"action\":13},7,{\"compound\":-9}]"
     },
     "menuCategoryVisibility" : {
       "string" : "{\"6\":{\"shown\":false,\"shownAsSubmenu\":false},\"11\":{\"shownAsSubmenu\":true,\"shown\":false},\"3\":{\"shownAsSubmenu\":true,\"shown\":false}}"
     },
-    "menuCustomSpecVisibility" : {
-
-    },
     "minimumWindowHeight" : {
-      "float" : 0.1
+      "double" : 0.10000000149011612
     },
     "minimumWindowWidth" : {
-      "float" : 0.1
+      "double" : 0.10000000149011612
     },
-    "missionControlDragging" : {
-      "int" : 0
-    },
-    "missionControlDraggingAllowedOffscreenDistance" : {
-      "float" : 25
-    },
-    "missionControlDraggingDisallowedDuration" : {
-      "int" : 250
-    },
-    "mouseThrowSyntheticDrag" : {
-      "int" : 0
+    "modifierUpCancelsRepetition" : {
+      "int" : 2
     },
     "moveCursorAcrossDisplays" : {
       "int" : 0
     },
-    "moveResizeEventThrottling" : {
-      "int" : 0
-    },
-    "moveSpecsWhenDisplayMoves" : {
-      "int" : 0
-    },
-    "multiWindowAllDisplays" : {
-      "int" : 0
-    },
-    "multiWindowRespectsIgnore" : {
-      "int" : 0
-    },
-    "nextPrevSpaceFrontWindowDelay" : {
-      "int" : 300
-    },
-    "nsClickListen" : {
-      "int" : 0
-    },
-    "nsEventListen" : {
-      "int" : 0
-    },
-    "nudgeDistance" : {
-      "float" : 20
-    },
-    "obtainWindowOnClick" : {
-      "int" : 0
-    },
-    "openWindowLayoutExclusion" : {
-      "int" : 128
-    },
-    "performRepeatOnThrow" : {
-      "int" : 0
-    },
-    "portraitLeftRightIsTopBottom" : {
-      "int" : 0
-    },
-    "portraitSnapAreas" : {
-
-    },
-    "preciseScrollTriggerIncrements" : {
-      "float" : 10
-    },
-    "quickActionMinDist" : {
-      "float" : 10
-    },
-    "quickActionTimeout" : {
-      "double" : 1
-    },
     "quickActions" : {
       "int" : 2
     },
-    "relaunchOpensMenu" : {
-      "bool" : false
-    },
-    "repeatedMaximizeMode" : {
-      "int" : 4
-    },
-    "repeatedMaximizeRestores" : {
-      "int" : 0
-    },
-    "resizeFromNearestCorner" : {
-      "int" : 0
-    },
-    "resizeOnDirectionalMove" : {
-      "bool" : false
-    },
-    "restToOneTouches" : {
-      "int" : 0
-    },
-    "restartOnWakeDelay" : {
-      "float" : 0
-    },
-    "reticle" : {
+    "resizeCornersFixedOnScreenEdge" : {
       "int" : 2
     },
+    "resizeFromNearestCorner" : {
+      "int" : 1
+    },
     "reticleColor" : {
-      "string" : "{\"alpha\":0.5,\"blue\":0.2,\"green\":0.3,\"red\":0.8}"
-    },
-    "reticleDisplayMinDist" : {
-      "float" : 0
-    },
-    "reticleMouseButton" : {
-      "int" : 0
-    },
-    "reticleSize" : {
-      "int" : 12
-    },
-    "revealDesktopWidth" : {
-      "float" : 200
-    },
-    "safeAreaSize" : {
-      "int" : 35
+      "string" : "{\"blue\":0.2,\"red\":0.8,\"alpha\":0.5,\"green\":0.3}"
     },
     "saveLayoutShortcut" : {
       "string" : "null"
     },
-    "screenEdgeGapBottom" : {
-      "float" : 0
-    },
-    "screenEdgeGapLeft" : {
-      "float" : 0
-    },
-    "screenEdgeGapRight" : {
-      "float" : 0
-    },
-    "screenEdgeGapTop" : {
-      "float" : 0
-    },
-    "screenEdgeGapTopNotch" : {
-      "float" : 0
-    },
-    "screenEdgeGapsOnMainScreenOnly" : {
-      "bool" : false
-    },
     "screensOrderedByX" : {
-      "int" : 0
-    },
-    "scrollEdgePauseDistance" : {
-      "float" : 60
-    },
-    "scrollEdgePauseSpeed" : {
-      "float" : 20
-    },
-    "scrollTriggerIncrements" : {
-      "float" : 0.1
+      "int" : 3
     },
     "selectedCycleSizes" : {
-      "int" : 0
-    },
-    "shortEdgeSnapAreaSize" : {
-      "float" : 145
-    },
-    "showAllActionsInMenu" : {
-      "int" : 0
-    },
-    "sixthsSnapArea" : {
-      "int" : 0
-    },
-    "sizeOffset" : {
-      "float" : 30
-    },
-    "smallerLargerOffsetV2" : {
-      "float" : 20
-    },
-    "snapEdgeMarginBottom" : {
-      "float" : 5
-    },
-    "snapEdgeMarginLeft" : {
-      "float" : 5
-    },
-    "snapEdgeMarginRight" : {
-      "float" : 5
-    },
-    "snapEdgeMarginTop" : {
-      "float" : 5
-    },
-    "snapModifiers" : {
       "int" : 0
     },
     "snapPanelActions" : {
       "string" : "[{\"windowAction\":21},{\"windowAction\":20},{\"windowAction\":22},{\"windowAction\":24},{\"windowAction\":23},{\"windowAction\":15},{\"windowAction\":16},{\"windowAction\":13},{\"windowAction\":14}]"
     },
-    "specifiedHeight" : {
-      "float" : 1050
-    },
-    "specifiedWidth" : {
-      "float" : 1680
-    },
-    "stageSize" : {
-      "float" : 190
-    },
-    "stashAnimation" : {
-      "int" : 0
-    },
-    "stashAppIconColorTabs" : {
-      "int" : 0
-    },
-    "stashClearScreenEdge" : {
-      "int" : 0
-    },
-    "stashClearedByOtherActions" : {
-      "int" : 0
-    },
-    "stashCursorBoxWidth" : {
-      "float" : 1
-    },
-    "stashEnabled" : {
-      "int" : 0
-    },
-    "stashHideCursorWindow" : {
-      "int" : 0
-    },
-    "stashHideTime" : {
-      "double" : 0.3
-    },
-    "stashHideUsingMod" : {
-      "int" : 0
-    },
-    "stashInMenu" : {
-      "int" : 0
-    },
-    "stashMultipleStagger" : {
-      "int" : 0
-    },
-    "stashShowTime" : {
-      "double" : 0.3
-    },
-    "stashShowUsingMod" : {
-      "int" : 0
-    },
-    "stashTabs" : {
-      "int" : 0
-    },
-    "stashToCorner" : {
-      "int" : 0
-    },
-    "stashVisibleWidth" : {
-      "float" : 1
-    },
     "subsequentExecutionMode" : {
-      "int" : 1
-    },
-    "systemWideMouseDown" : {
-      "int" : 0
-    },
-    "systemWideMouseDownApps" : {
-
-    },
-    "throwFrontmost" : {
-      "int" : 0
-    },
-    "throwScrollResize" : {
-      "int" : 0
-    },
-    "tidyGranularity" : {
       "int" : 1
     },
     "todo" : {
       "int" : 1
     },
-    "todoApplication" : {
-
-    },
-    "todoMode" : {
-      "bool" : false
-    },
-    "todoSide" : {
-      "int" : 1
-    },
-    "todoSidebarWidth" : {
-      "double" : 400
-    },
     "togggleTodoShortcut" : {
       "string" : "null"
-    },
-    "toggleShortcutsShortcut" : {
-
-    },
-    "traverseSingleScreen" : {
-      "int" : 0
-    },
-    "unhideStashToOriginal" : {
-      "int" : 0
-    },
-    "unhideStashedWhenFrontmost" : {
-      "int" : 0
-    },
-    "unifiedDisplaySpacesBehavior" : {
-      "int" : 0
     },
     "unsnapRestore" : {
       "int" : 2
     },
-    "unstashAllToFront" : {
-      "int" : 0
-    },
-    "unstashOnTerminate" : {
-      "int" : 0
-    },
-    "winDownDefaultAction" : {
-      "int" : 0
-    },
-    "winModFlags" : {
-      "int" : 0
-    },
-    "windowPollSeconds" : {
-      "double" : 0.5
-    },
     "windowSnapping" : {
-      "int" : 2
-    },
-    "windowStopVelocity" : {
-      "float" : 3
-    },
-    "windowThrowIgnoresWidgets" : {
-      "int" : 0
+      "bool" : false
     },
     "windowToFront" : {
       "int" : 0
     }
   },
   "shortcuts" : {
+    "appNextDisplay" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "appRightHalf" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "bottomHalf" : {
+      "keyCode" : 125,
+      "modifierFlags" : 786432
+    },
     "bottomLeft" : {
       "keyCode" : 125,
       "modifierFlags" : 786432
@@ -559,6 +142,10 @@
     "bottomLeftEighth" : {
       "keyCode" : 125,
       "modifierFlags" : 1835008
+    },
+    "bottomLeftThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
     },
     "bottomRight" : {
       "keyCode" : 125,
@@ -568,17 +155,97 @@
       "keyCode" : 125,
       "modifierFlags" : 1966080
     },
+    "bottomRightSixth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "bottomRightThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "bottomVerticalThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "bottomVerticalTwoThirds" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "center" : {
+      "keyCode" : 8,
+      "modifierFlags" : 786432
+    },
     "centerHalf" : {
       "keyCode" : 36,
       "modifierFlags" : 786432
+    },
+    "centerThird" : {
+      "keyCode" : 3,
+      "modifierFlags" : 786432
+    },
+    "centerThreeFourths" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "centerTwoThirds" : {
+      "keyCode" : 15,
+      "modifierFlags" : 786432
+    },
+    "cycleStashLeft" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "cycleStashRight" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "cycleStashUp" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "cycleStashed" : {
+      "keyCode" : 39,
+      "modifierFlags" : 1703936
     },
     "firstFourth" : {
       "keyCode" : 123,
       "modifierFlags" : 1835008
     },
+    "firstThird" : {
+      "keyCode" : 2,
+      "modifierFlags" : 786432
+    },
+    "firstThreeFourths" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "firstTwoThirds" : {
+      "keyCode" : 14,
+      "modifierFlags" : 786432
+    },
+    "fourthVerticalSixth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "larger" : {
+      "keyCode" : 24,
+      "modifierFlags" : 786432
+    },
     "lastFourth" : {
       "keyCode" : 124,
       "modifierFlags" : 1835008
+    },
+    "lastThird" : {
+      "keyCode" : 5,
+      "modifierFlags" : 786432
+    },
+    "lastThreeFourths" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "lastTwoThirds" : {
+      "keyCode" : 17,
+      "modifierFlags" : 786432
     },
     "leftHalf" : {
       "keyCode" : 123,
@@ -588,8 +255,104 @@
       "keyCode" : 36,
       "modifierFlags" : 1835008
     },
+    "maximizeHeight" : {
+      "keyCode" : 126,
+      "modifierFlags" : 917504
+    },
+    "middleVerticalThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "moveDown" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "nextDisplay" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "nextDisplayCentered" : {
+      "keyCode" : 124,
+      "modifierFlags" : 1835008
+    },
+    "prevDisplayCentered" : {
+      "keyCode" : 123,
+      "modifierFlags" : 1835008
+    },
+    "previousDisplay" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "restore" : {
+      "keyCode" : 51,
+      "modifierFlags" : 786432
+    },
     "rightHalf" : {
       "keyCode" : 124,
+      "modifierFlags" : 786432
+    },
+    "secondFifth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "secondFourth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "smaller" : {
+      "keyCode" : 27,
+      "modifierFlags" : 786432
+    },
+    "snapBottomLeft" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "snapBottomRight" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "stashDown" : {
+      "keyCode" : 125,
+      "modifierFlags" : 1703936
+    },
+    "stashLeft" : {
+      "keyCode" : 123,
+      "modifierFlags" : 1703936
+    },
+    "stashRight" : {
+      "keyCode" : 124,
+      "modifierFlags" : 1703936
+    },
+    "stashUp" : {
+      "keyCode" : 126,
+      "modifierFlags" : 1703936
+    },
+    "thirdFourth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "tile1x3" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "tile1x4" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "toggleStashDown" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "toggleStashUp" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "toggleStashed" : {
+      "keyCode" : 41,
+      "modifierFlags" : 1703936
+    },
+    "topHalf" : {
+      "keyCode" : 126,
       "modifierFlags" : 786432
     },
     "topLeft" : {
@@ -600,6 +363,10 @@
       "keyCode" : 126,
       "modifierFlags" : 1835008
     },
+    "topLeftThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
     "topRight" : {
       "keyCode" : 126,
       "modifierFlags" : 1703936
@@ -607,8 +374,32 @@
     "topRightEighth" : {
       "keyCode" : 126,
       "modifierFlags" : 1966080
+    },
+    "topRightThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "topVerticalTwoThirds" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "unstash" : {
+      "keyCode" : 44,
+      "modifierFlags" : 1703936
+    },
+    "unstashAll" : {
+      "keyCode" : 47,
+      "modifierFlags" : 1703936
+    },
+    "unstashDown" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "unstashUp" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
     }
   },
-  "timestamp" : 807635183.116443,
-  "version" : "227"
+  "timestamp" : 818115194.269938,
+  "version" : "249"
 }
