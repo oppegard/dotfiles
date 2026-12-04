@@ -53,7 +53,7 @@
       "int" : 1
     },
     "hideMenubarIcon" : {
-      "bool" : false
+      "bool" : true
     },
     "hookshotStatusIcon" : {
       "int" : 3
@@ -89,7 +89,7 @@
       "int" : 1
     },
     "reticleColor" : {
-      "string" : "{\"blue\":0.2,\"red\":0.8,\"alpha\":0.5,\"green\":0.3}"
+      "string" : "{\"alpha\":0.5,\"red\":0.8,\"green\":0.3,\"blue\":0.2}"
     },
     "saveLayoutShortcut" : {
       "string" : "null"
@@ -207,6 +207,14 @@
       "keyCode" : 39,
       "modifierFlags" : 1703936
     },
+    "fifthVerticalSixth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
+    "firstFifth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
     "firstFourth" : {
       "keyCode" : 123,
       "modifierFlags" : 1835008
@@ -223,6 +231,10 @@
       "keyCode" : 14,
       "modifierFlags" : 786432
     },
+    "fourthFifth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
     "fourthVerticalSixth" : {
       "keyCode" : -1,
       "modifierFlags" : 0
@@ -230,6 +242,10 @@
     "larger" : {
       "keyCode" : 24,
       "modifierFlags" : 786432
+    },
+    "lastFifth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
     },
     "lastFourth" : {
       "keyCode" : 124,
@@ -279,6 +295,10 @@
       "keyCode" : 123,
       "modifierFlags" : 1835008
     },
+    "prevSpace" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
     "previousDisplay" : {
       "keyCode" : -1,
       "modifierFlags" : 0
@@ -326,6 +346,10 @@
     "stashUp" : {
       "keyCode" : 126,
       "modifierFlags" : 1703936
+    },
+    "thirdFifth" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
     },
     "thirdFourth" : {
       "keyCode" : -1,
@@ -379,6 +403,10 @@
       "keyCode" : -1,
       "modifierFlags" : 0
     },
+    "topVerticalThird" : {
+      "keyCode" : -1,
+      "modifierFlags" : 0
+    },
     "topVerticalTwoThirds" : {
       "keyCode" : -1,
       "modifierFlags" : 0
@@ -400,6 +428,6 @@
       "modifierFlags" : 0
     }
   },
-  "timestamp" : 818115194.269938,
+  "timestamp" : 818115459.372049,
   "version" : "249"
 }
