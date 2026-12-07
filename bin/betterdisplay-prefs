@@ -52,14 +52,25 @@ export_preferences() {
 	plutil -convert xml1 "$destination"
 }
 
+# BetterDisplay stores some keys only after the setting changes from its default.
+default_preference_value() {
+	case "$1" in
+	"nits@SyncConfiguration:mostAppropriateBrightness@DisplayGroup:-1001") echo "<false/>" ;;
+	*) return 1 ;;
+	esac
+}
+
 copy_preference_key() {
-	local destination="$1" source="$2" key="$3" value_path
+	local destination="$1" source="$2" key="$3" value_path default_value
 	value_path="$(mktemp "${TMPDIR:-/tmp}/betterdisplay-preference-value.XXXXXX")"
 
-	if ! plutil -extract "$key" xml1 -o "$value_path" "$source"; then
-		rm -f "$value_path"
-		echo "ERROR: BetterDisplay preference key is missing: $key" >&2
-		return 1
+	if ! plutil -extract "$key" xml1 -o "$value_path" "$source" >/dev/null 2>&1; then
+		if ! default_value="$(default_preference_value "$key")"; then
+			rm -f "$value_path"
+			echo "ERROR: BetterDisplay preference key is missing: $key" >&2
+			return 1
+		fi
+		printf '%s\n' "$default_value" >"$value_path"
 	fi
 
 	if plutil -type "$key" "$destination" >/dev/null 2>&1; then
