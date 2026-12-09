@@ -195,7 +195,7 @@ func (f toolUpdateFixture) run(t *testing.T, extra ...string) (string, error) {
 }
 
 func toolLock(name, version, backend, specifier string) string {
-	return fmt.Sprintf("lockfile_version = 3\n\n[[tools.%q]]\nversion = %q\nbackend = %q\nspecifiers = [%q]\n\n[tools.%q.\"platforms.linux-x64\"]\nchecksum = \"sha256:linux\"\n\n[tools.%q.\"platforms.macos-arm64\"]\nchecksum = \"sha256:macos\"\n", name, version, backend, specifier, name, name)
+	return fmt.Sprintf("lockfile_version = 5\n\n[[tools.%q]]\nversion = %q\nbackend = %q\nspecifiers = [%q]\n\n[tools.%q.\"platforms.linux-x64\"]\nchecksum = \"sha256:linux\"\n\n[tools.%q.\"platforms.macos-arm64\"]\nchecksum = \"sha256:macos\"\n", name, version, backend, specifier, name, name)
 }
 
 func toolChanges(lock, name, backend string, old, new []string) string {
@@ -224,8 +224,8 @@ func TestMiseToolUpdate(t *testing.T) {
 		t.Run("native-profile-candidates-"+scope, func(t *testing.T) {
 			f := newToolUpdateFixture(t, ruby, gems)
 			gum := toolLock("gum", "2.0.2", "aqua:charmbracelet/gum", "latest")
-			before := old + strings.TrimPrefix(gum, "lockfile_version = 3\n\n")
-			after := migrated + strings.TrimPrefix(gum, "lockfile_version = 3\n\n")
+			before := old + strings.TrimPrefix(gum, "lockfile_version = 5\n\n")
+			after := migrated + strings.TrimPrefix(gum, "lockfile_version = 5\n\n")
 			profile := toolChanges("@PROFILE_LOCK@", "gum", "aqua:charmbracelet/gum", []string{}, []string{"2.0.2"})
 			f.states(t, scope, before, after, after, profile, profile)
 			output, err := f.run(t, "CHANGE_PROFILE_LOCK=1")
@@ -510,7 +510,7 @@ func TestMiseToolUpdate(t *testing.T) {
 			f := newToolUpdateFixture(t, ruby, gems)
 			one := toolLock("widget", "1.0.0", oldBackend, "1")
 			two := toolLock("widget", "1.0.0", oldBackend, "latest")
-			before := one + strings.TrimPrefix(two, "lockfile_version = 3\n\n")
+			before := one + strings.TrimPrefix(two, "lockfile_version = 5\n\n")
 			middle := strings.ReplaceAll(before, oldBackend, newBackend)
 			after := strings.ReplaceAll(middle, "1.0.0", "1.1.0")
 			unambiguous := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.0.0", "1.0.0"}, []string{"1.1.0", "1.1.0"})
@@ -519,7 +519,7 @@ func TestMiseToolUpdate(t *testing.T) {
 			switch candidate {
 			case "aged":
 				aged = ambiguous
-				after = toolLock("widget", "1.1.0", newBackend, "1") + strings.TrimPrefix(toolLock("widget", "2.0.0", newBackend, "latest"), "lockfile_version = 3\n\n")
+				after = toolLock("widget", "1.1.0", newBackend, "1") + strings.TrimPrefix(toolLock("widget", "2.0.0", newBackend, "latest"), "lockfile_version = 5\n\n")
 			case "fresh":
 				fresh = ambiguous
 			case "fresh-only":
@@ -546,7 +546,7 @@ func TestMiseToolUpdate(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
 		one := toolLock("widget", "1.0.0", oldBackend, "1")
 		two := toolLock("widget", "1.0.0", oldBackend, "latest")
-		before := one + strings.TrimPrefix(two, "lockfile_version = 3\n\n")
+		before := one + strings.TrimPrefix(two, "lockfile_version = 5\n\n")
 		middle := strings.ReplaceAll(before, oldBackend, newBackend)
 		after := strings.ReplaceAll(middle, "1.0.0", "1.1.0")
 		aged := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.0.0", "1.0.0"}, []string{"1.1.0", "1.1.0"})
@@ -562,7 +562,7 @@ func TestMiseToolUpdate(t *testing.T) {
 	t.Run("quoted-multiple-bindings", func(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
 		name := "namespace/widget.with.dot"
-		joined := func(a, b string) string { return a + strings.TrimPrefix(b, "lockfile_version = 3\n\n") }
+		joined := func(a, b string) string { return a + strings.TrimPrefix(b, "lockfile_version = 5\n\n") }
 		oldOne := toolLock(name, "v1.0.0", oldBackend, "1")
 		oldTwo := toolLock(name, "2.0.0", oldBackend, "2")
 		newOne := toolLock(name, "v1.0.0", newBackend, "1")
@@ -582,7 +582,7 @@ func TestMiseToolUpdate(t *testing.T) {
 
 	t.Run("multiple-binding-scope-merge", func(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
-		joined := func(a, b string) string { return a + strings.TrimPrefix(b, "lockfile_version = 3\n\n") }
+		joined := func(a, b string) string { return a + strings.TrimPrefix(b, "lockfile_version = 5\n\n") }
 		one := toolLock("widget", "1.0.0", oldBackend, "1")
 		two := toolLock("widget", "2.0.0", oldBackend, "2")
 		before := joined(one, two)
@@ -602,7 +602,7 @@ func TestMiseToolUpdate(t *testing.T) {
 			f := newToolUpdateFixture(t, ruby, gems)
 			one := toolLock("widget", "1.0.0", oldBackend, "1")
 			two := toolLock("widget", "2.0.0", oldBackend, "2")
-			before := one + strings.TrimPrefix(two, "lockfile_version = 3\n\n")
+			before := one + strings.TrimPrefix(two, "lockfile_version = 5\n\n")
 			switch identity {
 			case "missing":
 				before = strings.ReplaceAll(before, "specifiers = [\"1\"]", "specifiers = []")
