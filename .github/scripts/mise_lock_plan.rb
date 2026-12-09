@@ -362,7 +362,7 @@ def command_snapshot(argv)
     gem "toml-rb", "= 6.0.0", require: "toml-rb"
   end
   document = TomlRB.load_file(options[:lock])
-  abort "unsupported lockfile format" unless document["lockfile_version"] == 3
+  abort "unsupported lockfile format" unless document["lockfile_version"] == 5
 
   tools = document.fetch("tools")
   tools.each do |name, bindings|
