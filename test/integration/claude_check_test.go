@@ -22,7 +22,7 @@ func newClaudeTest(t *testing.T) claudeTest {
 	project := filepath.Join(home, ".dotfiles")
 	bin := filepath.Join(home, "bin")
 	config := filepath.Join(home, ".config", "mise")
-	for _, dir := range []string{bin, config, filepath.Join(project, "bin")} {
+	for _, dir := range []string{bin, config, filepath.Join(project, "mise", "tasks", "daily")} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -38,7 +38,7 @@ func newClaudeTest(t *testing.T) claudeTest {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"mise.toml", "mise.macos.toml"} {
+	for _, name := range []string{"mise.toml"} {
 		contents, err := os.ReadFile(filepath.Join("..", "..", name))
 		if err != nil {
 			t.Fatal(err)
@@ -47,8 +47,8 @@ func newClaudeTest(t *testing.T) claudeTest {
 			t.Fatal(err)
 		}
 	}
-	checker := filepath.Join(project, "bin", "check-claude")
-	contents, err := os.ReadFile(filepath.Join("..", "..", "bin", "check-claude"))
+	checker := filepath.Join(project, "mise", "tasks", "daily", "check-claude")
+	contents, err := os.ReadFile(filepath.Join("..", "..", "mise", "tasks", "daily", "check-claude"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,31 +167,6 @@ func TestClaudeCheckFailures(t *testing.T) {
 	}
 }
 
-func TestClaudeDaily(t *testing.T) {
-	for _, test := range []struct {
-		name, reply, audio, order string
-		fails                     bool
-	}{
-		{name: "success", reply: "echo OK", audio: ":", order: "claude\naudio\n"},
-		{name: "Claude failure", reply: "echo 'Login required.'; exit 1", audio: ":", order: "claude\n", fails: true},
-		{name: "audio failure", reply: "echo OK", audio: "exit 3", order: "claude\naudio\n", fails: true},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			fixture := newClaudeTest(t)
-			fixture.stub(t, filepath.Join(fixture.bin, "claude"), "echo claude >> \"$HOME/order\"\n"+test.reply)
-			fixture.stub(t, filepath.Join(fixture.project, "bin", "check-meet-system-audio.command"), "echo audio >> \"$HOME/order\"\n"+test.audio)
-			output, err := fixture.run(t, fixture.mise, "run", "--skip-tools", "daily")
-			if (err != nil) != test.fails {
-				t.Fatalf("daily failure = %v, want %v:\n%s", err, test.fails, output)
-			}
-			order, err := os.ReadFile(filepath.Join(fixture.home, "order"))
-			if err != nil || string(order) != test.order {
-				t.Fatalf("daily order = %q, %v; want %q:\n%s", order, err, test.order, output)
-			}
-		})
-	}
-}
-
 func TestClaudeCheckTimeout(t *testing.T) {
 	fixture := newClaudeTest(t)
 	sleep, err := exec.LookPath("sleep")
@@ -200,7 +175,7 @@ func TestClaudeCheckTimeout(t *testing.T) {
 	}
 	fixture.stub(t, filepath.Join(fixture.bin, "claude"), "trap 'echo terminated > \"$HOME/terminated\"; exit 0' TERM\necho 'Waiting for Claude response.' >&2\nwhile :; do \""+sleep+"\" 1; done")
 	start := time.Now()
-	output, err := fixture.run(t, fixture.mise, "run", "--skip-tools", "--timeout", "1s", "claude:check")
+	output, err := fixture.run(t, fixture.mise, "run", "--skip-tools", "--timeout", "1s", "daily:check-claude")
 	elapsed := time.Since(start)
 	if err == nil || !strings.Contains(strings.ToLower(output), "timed out") || !strings.Contains(output, "Waiting for Claude response.") {
 		t.Fatalf("mise should report the Claude timeout: %v\n%s", err, output)

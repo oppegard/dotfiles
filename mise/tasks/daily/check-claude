@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+#MISE description="Check Claude CLI readiness with one small request"
+#MISE hide=true
+#MISE timeout="45s"
 
 if (($# != 0)); then
 	echo 'Usage: check-claude' >&2
