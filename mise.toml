@@ -9,7 +9,7 @@ minimum_release_age = "7d"
 
 
 [tools]
-gitleaks = "8.30.1"
+betterleaks = "1"
 hk = { version = "latest", postinstall = "hk install --mise" }
 jactionlint = "2"
 rumdl = "latest"

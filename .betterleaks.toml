@@ -1,9 +1,6 @@
-#:schema https://www.schemastore.org/gitleaks.json
 # Credit: https://github.com/nateberkopec/dotfiles/blob/main/files/home/.claude/skills/dev-env-setup/scripts/check-dev-env/gitleaks-default.toml
-# Extends gitleaks' default rules and allowlists common vendored/build
-# directories that ship with dependencies and are typically gitignored.
 
-title = "glenno gitleaks config"
+title = "Dotfiles secret scanning"
 
 
 [extend]
@@ -37,3 +34,15 @@ condition = "AND"
 description = "Git GPG signing key fingerprints"
 paths = ['''(^|/)\.gitconfig$''', '''(^|/)files/home/\.gitconfig$''']
 regexes = ['''signingkey\s*=\s*[A-F0-9]{40}''']
+
+
+[[rules]]
+id = "aws-access-key-id"
+description = "AWS access key ID"
+regex = '''\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\b'''
+entropy = 3
+keywords = ["A3T", "AKIA", "ASIA", "ABIA", "ACCA"]
+
+
+[[rules.allowlists]]
+regexes = ['''.+EXAMPLE$''']
