@@ -11,8 +11,12 @@ local globalMise = (Builtins.mise_config_dir) {
 
 steps {
   ["betterleaks"] = Builtins.betterleaks
+  ["check_case_conflict"] = Builtins.check_case_conflict
+  ["check_executables_have_shebangs"] = Builtins.check_executables_have_shebangs
+  ["check_merge_conflict"] = Builtins.check_merge_conflict
   ["go_fmt"] = Builtins.go_fmt
   ["go_vet"] = Builtins.go_vet
+  ["hk_validate"] = Builtins.hk_validate
   ["jactionlint"] = (Builtins.jactionlint) {
     diagnostic_format = "sarif"
     check = new CommandSpec {
