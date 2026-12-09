@@ -148,6 +148,10 @@ value = []
   source = "~/.dotfiles/files/home/.config/karabiner/assets/complex_modifications/app-launchers.json",
   mode = "symlink"
 }
+"~/.config/karabiner/assets/complex_modifications/capslock-to-control.json" = {
+  source = "~/.dotfiles/files/home/.config/karabiner/assets/complex_modifications/capslock-to-control.json",
+  mode = "symlink"
+}
 "~/.config/karabiner/assets/complex_modifications/intellij-function-keys.json" = {
   source = "~/.dotfiles/files/home/.config/karabiner/assets/complex_modifications/intellij-function-keys.json",
   mode = "symlink"
