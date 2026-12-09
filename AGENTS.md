@@ -6,7 +6,7 @@ These are my dotfiles. See @README.md.
 
 `mise run lint` runs these `hk.pkl` checks in CI; `hk` also installs Git hooks:
 
-- `betterleaks`: Scans the working tree for secrets.
+- `betterleaks`: Scans selected text files for secrets.
 - `go_fmt`: Checks Go formatting.
 - `go_vet`: Vets Go code in the repository module.
 - `jactionlint`: Checks GitHub Actions workflows with the pedantic profile.

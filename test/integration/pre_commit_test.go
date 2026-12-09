@@ -81,8 +81,8 @@ func TestPreCommitRejectsSecret(t *testing.T) {
 	mustRun(repo, git, "add", "--", fixture)
 	t.Log(mustRun(repo, git, "commit", "-m", "test: accept clean content"))
 	cleanHead := mustRun(repo, git, "rev-parse", "HEAD")
-	keyID := "AKIA" + "LALEMEL33243OLIA"
-	secret := "aws_access_key_id = " + keyID + "\n"
+	token := "ghp_" + "qOomCIZBWchHR4v5FPp9UiQRS9CyigrCkXXuIJQPfe63f12a"
+	secret := "token = " + token + "\n"
 	if err := os.WriteFile(filepath.Join(repo, fixture), []byte(secret), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -91,14 +91,14 @@ func TestPreCommitRejectsSecret(t *testing.T) {
 	if err == nil {
 		t.Fatal("secret commit succeeded; the installed pre-commit hook did not reject it")
 	}
-	if strings.Contains(output, keyID) {
-		t.Fatal("hook output exposed the synthetic key ID")
+	if strings.Contains(output, token) {
+		t.Fatal("hook output exposed the synthetic token")
 	}
 	var exitErr *exec.ExitError
 	if !errors.As(err, &exitErr) || exitErr.ExitCode() <= 0 {
 		t.Fatalf("secret commit did not exit normally: %v\n%s", err, output)
 	}
-	for _, evidence := range []string{"betterleaks", "aws-access-key-id", fixture} {
+	for _, evidence := range []string{"betterleaks", "github-pat", fixture} {
 		if !strings.Contains(strings.ToLower(output), evidence) {
 			t.Fatalf("commit failed without Betterleaks detection evidence %q:\n%s", evidence, output)
 		}

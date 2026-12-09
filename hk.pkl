@@ -4,12 +4,7 @@ import "hk:/Builtins.pkl"
 
 local bash_exclude = List("Alfred/**/**", "vendor/**/**")
 steps {
-  ["betterleaks"] {
-    check = new CommandSpec {
-      command = "betterleaks dir --config .betterleaks.toml --redact --verbose --no-banner ."
-      effect = "read"
-    }
-  }
+  ["betterleaks"] = Builtins.betterleaks
   ["go_fmt"] = Builtins.go_fmt
   ["go_vet"] = Builtins.go_vet
   ["jactionlint"] = (Builtins.jactionlint) {
