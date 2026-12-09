@@ -3,6 +3,8 @@ amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
 local bash_exclude = List("Alfred/**/**", "vendor/**/**")
+local bash_startup = new FileSelector { glob = List("files/home/.bash_profile", "files/home/.bashrc") }
+local shell_fragments = "files/home/.config/shell/*.sh"
 local globalMise = (Builtins.mise_config_dir) {
   dir = "files/home/.config/mise"
 }
@@ -42,13 +44,22 @@ steps {
   }
   ["rumdl"] = Builtins.rumdl
   ["shellcheck"] = (Builtins.shellcheck) {
-    exclude = bash_exclude
+    match_any = Builtins.shellcheck.match_any + List(bash_startup)
+    exclude = bash_exclude + List(shell_fragments)
     check = new CommandSpec {
       command = "shellcheck -x {{ files }}"
       effect = "read"
     }
   }
+  ["shellcheck-startup"] {
+    glob = shell_fragments
+    check = new CommandSpec {
+      command = "shellcheck -x -a files/home/.config/shell/all.sh"
+      effect = "read"
+    }
+  }
   ["shfmt"] = (Builtins.shfmt) {
+    match_any = Builtins.shfmt.match_any + List(bash_startup)
     exclude = bash_exclude
   }
   ["tombi"] = (Builtins.tombi_format) {

@@ -150,7 +150,7 @@ func TestDotfBootstrapTwice(t *testing.T) {
 		}
 		if runtime.GOOS == "darwin" {
 			t.Run(fmt.Sprintf("git_completion_after_run_%d", run), func(t *testing.T) {
-				for _, name := range []string{".bash_profile", ".bashrc", ".inputrc", ".config/shell/inits"} {
+				for _, name := range []string{".bash_profile", ".bashrc", ".inputrc", ".config/shell/inits.sh"} {
 					installedPath := filepath.Join(home, name)
 					installed, err := os.Stat(installedPath)
 					if err != nil {

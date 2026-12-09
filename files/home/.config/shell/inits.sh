@@ -5,6 +5,7 @@ __shell_name="${__shell_name:-bash}"
 
 if command -v brew &>/dev/null; then
   if [[ "$__shell_name" == "bash" ]]; then
+    # shellcheck source=/dev/null
     source /opt/homebrew/completions/bash/brew
   fi
 fi
@@ -18,7 +19,8 @@ if command -v try &>/dev/null; then
 fi
 
 # OrbStack
-source ~/.orbstack/shell/init.bash 2>/dev/null || :
+# shellcheck source=/dev/null
+source "$HOME/.orbstack/shell/init.bash" 2>/dev/null || :
 
 # 1Password
 #if [ -f "$HOME/.config/op/plugins.sh" ]; then
@@ -27,8 +29,10 @@ source ~/.orbstack/shell/init.bash 2>/dev/null || :
 
 # Misc Completions
 if [ "$__os" = "Darwin" ]; then
+  # shellcheck source=/dev/null
   [[ -r /opt/homebrew/share/bash-completion/bash_completion ]] && . /opt/homebrew/share/bash-completion/bash_completion
   # Try getting rid of below.. it was added for `docker pull <tab>` errors
+  # shellcheck source=/dev/null
   [[ -r /opt/homebrew/opt/bash-completion@2/etc/bash_completion.d/000_bash_completion_compat.bash ]] && . /opt/homebrew/opt/bash-completion@2/etc/bash_completion.d/000_bash_completion_compat.bash
 
   eval "$(mise completion bash)"
@@ -40,6 +44,7 @@ if command -v fzf &>/dev/null; then
   if [[ "$__shell_name" == "bash" ]]; then
     eval "$(fzf --bash)"
   elif [[ "$__shell_name" == "zsh" ]]; then
+    # shellcheck source=/dev/null
     source <(fzf --zsh)
   fi
 fi

@@ -1,3 +1,4 @@
 # shellcheck shell=bash
+# shellcheck source-path=SCRIPTDIR
 
-source ~/.config/shell/all
+source "$HOME/.config/shell/all.sh"

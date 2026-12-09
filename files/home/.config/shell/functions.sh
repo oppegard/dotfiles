@@ -59,7 +59,7 @@ img2png() {
 
 # SSH Port Forwarding Functions
 fip() {
-  (( $# < 2 )) && echo "Usage: fip <host> <port1> [port2] ..." && return 1
+  (($# < 2)) && echo "Usage: fip <host> <port1> [port2] ..." && return 1
   local host="$1"
   shift
   for port in "$@"; do
@@ -68,7 +68,7 @@ fip() {
 }
 
 dip() {
-  (( $# == 0 )) && echo "Usage: dip <port1> [port2] ..." && return 1
+  (($# == 0)) && echo "Usage: dip <port1> [port2] ..." && return 1
   for port in "$@"; do
     pkill -f "ssh.*-L $port:localhost:$port" && echo "Stopped forwarding port $port" || echo "No forwarding on port $port"
   done
@@ -81,8 +81,12 @@ lip() {
 # Create a Tmux Dev Layout with editor, ai, and terminal
 # Usage: tdl <c|cx|codex|other_ai>
 tdl() {
-  [[ -z $1 ]] && { echo "Usage: tdl <c|cx|codex|other_ai>"; return 1; }
-  [[ -z $TMUX ]] && { echo "You must start tmux to use tdl."; return 1; }
+  [[ -z $1 ]] && {
+    echo "Usage: tdl <c|cx|codex|other_ai>"; return 1
+  }
+  [[ -z $TMUX ]] && {
+    echo "You must start tmux to use tdl."; return 1
+  }
 
   local current_dir="${PWD}"
   local editor_pane ai_pane
@@ -111,8 +115,12 @@ tdl() {
 # Create multiple tdl windows with one per subdirectory in the current directory
 # Usage: tdlm <c|cx|codex|other_ai>
 tdlm() {
-  [[ -z $1 ]] && { echo "Usage: tdlm <c|cx|codex|other_ai>"; return 1; }
-  [[ -z $TMUX ]] && { echo "You must start tmux to use tdlm."; return 1; }
+  [[ -z $1 ]] && {
+    echo "Usage: tdlm <c|cx|codex|other_ai>"; return 1
+  }
+  [[ -z $TMUX ]] && {
+    echo "You must start tmux to use tdlm."; return 1
+  }
 
   local ai="$1"
   local base_dir="$PWD"
@@ -140,8 +148,12 @@ tdlm() {
 # Create a multi-pane swarm layout with the same command started in each pane (great for AI)
 # Usage: tsl <pane_count> <command>
 tsl() {
-  [[ -z $1 || -z $2 ]] && { echo "Usage: tsl <pane_count> <command>"; return 1; }
-  [[ -z $TMUX ]] && { echo "You must start tmux to use tsl."; return 1; }
+  [[ -z $1 || -z $2 ]] && {
+    echo "Usage: tsl <pane_count> <command>"; return 1
+  }
+  [[ -z $TMUX ]] && {
+    echo "You must start tmux to use tsl."; return 1
+  }
 
   local count="$1"
   local cmd="$2"
@@ -152,7 +164,7 @@ tsl() {
 
   panes+=("$TMUX_PANE")
 
-  while (( ${#panes[@]} < count )); do
+  while ((${#panes[@]} < count)); do
     local new_pane
     local split_target="${panes[-1]}"
     new_pane=$(tmux split-window -h -t "$split_target" -c "$current_dir" -P -F '#{pane_id}')
@@ -167,33 +179,33 @@ tsl() {
   tmux select-pane -t "${panes[0]}"
 }
 
-
 if [ "$__os" = "Linux" ]; then
-    xdg_desktop_list() {
-      local xdh="${XDG_DATA_HOME:-$HOME/.local/share}"
-      local xds="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-      local locale="${LC_ALL:-${LC_MESSAGES:-$LANG}}"
-      local lang_full="${locale%%[.@]*}"     # e.g. en_US
-      local lang_base="${lang_full%%_*}"     # e.g. en
+  xdg_desktop_list() {
+    local xdh="${XDG_DATA_HOME:-$HOME/.local/share}"
+    local xds="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    local locale="${LC_ALL:-${LC_MESSAGES:-$LANG}}"
+    local lang_full="${locale%%[.@]*}" # e.g. en_US
+    local lang_base="${lang_full%%_*}" # e.g. en
 
-      local -a roots=("$xdh/applications")
-      local IFS=:
-      for d in $xds; do roots+=("$d/applications"); done
-      unset IFS
+    local -a roots=("$xdh/applications")
+    local IFS=:
+    for d in $xds; do roots+=("$d/applications"); done
+    unset IFS
 
-      {
-        for root in "${roots[@]}"; do
-          [ -d "$root" ] || continue
-          find "$root" -type f -name '*.desktop' -print0 |
+    {
+      for root in "${roots[@]}"; do
+        [ -d "$root" ] || continue
+        find "$root" -type f -name '*.desktop' -print0 |
           while IFS= read -r -d '' f; do
-            rel="${f#"$root/"}"; id="${rel%.desktop}"
+            rel="${f#"$root/"}"
+            id="${rel%.desktop}"
             printf '%s\t%s\n' "$f" "$id"
           done
-        done
-      } | awk -F'\t' '!seen[$2]++ {print $1}' |
-        while IFS= read -r path; do
-          name="$(
-            awk -v lang1="$lang_full" -v lang2="$lang_base" '
+      done
+    } | awk -F'\t' '!seen[$2]++ {print $1}' |
+      while IFS= read -r path; do
+        name="$(
+          awk -v lang1="$lang_full" -v lang2="$lang_base" '
               BEGIN {insec=0; best=""; mid=""; def=""}
               $0=="[Desktop Entry]" {insec=1; next}
               /^\[/ {if (insec) insec=0}
@@ -205,8 +217,8 @@ if [ "$__os" = "Linux" ]; then
               insec && def=="" && match($0,/^Name=(.*)$/,m){def=m[1]}
               END{ if(best!="") print best; else if(mid!="") print mid; else print def }
             ' "$path"
-          )"
-          printf '%s (%s)\n' "$path" "${name:-${path##*/}}"
-        done
-    }
+        )"
+        printf '%s (%s)\n' "$path" "${name:-${path##*/}}"
+      done
+  }
 fi
