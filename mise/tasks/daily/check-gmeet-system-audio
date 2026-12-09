@@ -1,35 +1,26 @@
 #!/bin/bash
-# Inspect live Google Meet selections without selecting any audio device.
+#MISE extends="macos-only"
+#MISE hide=true
+#MISE description="Check whether Google Meet uses the system microphone and speaker"
+#USAGE long_about """
+#USAGE Open exactly one Google Meet tab or Chrome PWA window with the English UI.
+#USAGE Open Meet > Settings > Audio, or leave Meet on its home page.
+#USAGE Allow macOS Automation access to Google Chrome for the launching app and enable
+#USAGE Chrome > View > Developer > Allow JavaScript from Apple Events.
+#USAGE
+#USAGE Exit 0 if both devices use System default, 1 if either device is explicit,
+#USAGE or 2 if inspection fails or the Meet tab is ambiguous.
+#USAGE """
 set -u
 
-case "${1-}" in
--h | --help)
-	cat <<'HELP'
-Usage: check-meet-system-audio.command
+if (($# != 0)); then
+	echo "This command accepts no arguments. Use --help." >&2
+	exit 2
+fi
 
-Check the one open Google Meet tab or Chrome PWA window.
-Open Google Meet > Settings > Audio first, or leave Meet on its home page.
-English Google Meet UI is required.
-
-Exit 0: microphone AND speaker use System default.
-Exit 1: at least one selected device is explicit rather than System default.
-Exit 2: inspection failed or the Meet tab is ambiguous.
-
-Requires macOS Automation access to Google Chrome and Chrome's
-View > Developer > Allow JavaScript from Apple Events setting.
-This command does not enable permissions or change audio devices.
-HELP
+if [[ $OSTYPE != darwin* ]]; then
+	echo "Skipping macOS-only task"
 	exit 0
-	;;
-'') ;;
-*)
-	printf '\033[31mERROR\033[0m Unknown argument: %s. Use --help.\n' "$1" >&2
-	exit 2
-	;;
-esac
-if [ "$#" -ne 0 ]; then
-	printf '\033[31mERROR\033[0m This command accepts no arguments. Use --help.\n' >&2
-	exit 2
 fi
 
 result=$(
