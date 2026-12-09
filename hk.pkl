@@ -3,6 +3,10 @@ amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
 local bash_exclude = List("Alfred/**/**", "vendor/**/**")
+local globalMise = (Builtins.mise_config_dir) {
+  dir = "files/home/.config/mise"
+}
+
 steps {
   ["betterleaks"] = Builtins.betterleaks
   ["go_fmt"] = Builtins.go_fmt
@@ -32,6 +36,7 @@ steps {
     }
   }
   ["mise"] = Builtins.mise
+  ["mise-config-dir"] = globalMise
   ["newlines"] = (Builtins.newlines) {
     exclude = List("Alfred/**/**")
   }
@@ -47,7 +52,7 @@ steps {
     exclude = bash_exclude
   }
   ["tombi"] = (Builtins.tombi_format) {
-    exclude = List("**/Tuna/config.toml")
+    exclude = List("**/Tuna/config.toml", globalMise.dir) + Builtins.mise.glob
   }
   ["trailing_whitespace"] = (Builtins.trailing_whitespace) {
     exclude = List("files/home/.config/omarchy/branding/**/**")

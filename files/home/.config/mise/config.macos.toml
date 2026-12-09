@@ -3,10 +3,10 @@
 "brew:git" = "latest"
 "brew:mas" = "latest"
 
-"mas:1056643111" = "latest"  # Clocker
+"mas:1056643111" = "latest" # Clocker
 "mas:775737590" = "latest"  # iA Writer
 "mas:904280696" = "latest"  # Things
-"mas:1513400665" = "latest"  # TripMode
+"mas:1513400665" = "latest" # TripMode
 
 
 [bootstrap.user]
@@ -121,21 +121,21 @@ tap_to_click = true
 
 
 # Clear native modifier mappings; Karabiner owns Caps Lock to Control.
-[[bootstrap.macos.defaults_entries]]  # Default keyboard mapping
+[[bootstrap.macos.defaults_entries]] # Default keyboard mapping
 domain = "NSGlobalDomain"
 key = "com.apple.keyboard.modifiermapping.0-0-0"
 host = "current"
 value = []
 
 
-[[bootstrap.macos.defaults_entries]]  # Lofree Flow84 (VID 0x05AC, PID 0x024F)
+[[bootstrap.macos.defaults_entries]] # Lofree Flow84 (VID 0x05AC, PID 0x024F)
 domain = "NSGlobalDomain"
 key = "com.apple.keyboard.modifiermapping.1452-591-0"
 host = "current"
 value = []
 
 
-[[bootstrap.macos.defaults_entries]]  # Keychron Q1 Pro (VID 0x3434, PID 0x0610)
+[[bootstrap.macos.defaults_entries]] # Keychron Q1 Pro (VID 0x3434, PID 0x0610)
 domain = "NSGlobalDomain"
 key = "com.apple.keyboard.modifiermapping.13364-1552-0"
 host = "current"
