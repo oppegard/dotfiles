@@ -55,7 +55,7 @@ sign-in](https://www.1password.dev/cli/sign-in-manually)
   Linux. It is a named pipe rather than a plaintext file on disk. The first read
   prompts in the desktop app; after approval, every local process can read it
   until 1Password locks. There is no per-process distinction, concurrent reads
-  can fail, and aggressive file watchers can misbehave. [1Password: local
+  can fail, and aggressive file watchers can misbehave. [1Password local
   `.env` files](https://www.1password.dev/environments/local-env-file)
 - `op run` supplies variables only to the child process for its lifetime. This
   avoids a persistent resolved `.env`, although 1Password warns that processes

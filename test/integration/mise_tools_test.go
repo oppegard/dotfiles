@@ -642,8 +642,11 @@ func TestMiseToolUpdate(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
 		project := readPolicyLog(t, filepath.Join(f.repo, "mise.lock"))
 		global := readPolicyLog(t, filepath.Join(f.repo, "files/home/.config/mise/mise.lock"))
-		projectAfter := strings.ReplaceAll(project, "aqua:gitleaks/gitleaks", "github:gitleaks/gitleaks")
+		projectAfter := strings.ReplaceAll(project, "aqua:betterleaks/betterleaks", "github:betterleaks/betterleaks")
 		globalAfter := strings.ReplaceAll(global, "aqua:FiloSottile/age", "github:FiloSottile/age")
+		if projectAfter == project || globalAfter == global {
+			t.Fatal("expected both lockfile fixtures to change backend")
+		}
 		f.states(t, "project", project, projectAfter, projectAfter, "[]", "[]")
 		f.states(t, "global", global, globalAfter, globalAfter, "[]", "[]")
 		output, err := f.run(t)
