@@ -22,6 +22,15 @@ steps {
       effect = "write"
     }
   }
+  ["karabiner"] {
+    local cli = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
+    glob = "files/home/.config/karabiner/assets/complex_modifications/*.json"
+    step_condition = "exec_ok('test -x \(cli)')"
+    check = new CommandSpec {
+      command = "\(cli) --lint-complex-modifications {{ files }}"
+      effect = "read"
+    }
+  }
   ["mise"] = Builtins.mise
   ["newlines"] = (Builtins.newlines) {
     exclude = List("Alfred/**/**")

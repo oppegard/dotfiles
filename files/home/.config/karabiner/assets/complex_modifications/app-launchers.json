@@ -1,0 +1,46 @@
+{
+  "title": "App launchers",
+  "rules": [
+    {
+      "description": "Omarchy-Derived App Launchers", // https://omarchy.org/manual/hotkeys/
+      "manipulators": [ // Only mapped to *right* command key for now
+        {
+          "description":  "Browser: Command + Shift + Return",
+          "type": "basic",
+          "from": {
+            "key_code": "return_or_enter",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.google.Chrome"}}}]
+        },
+        {
+          "description":  "Browser: Command + Shift + B",
+          "type": "basic",
+          "from": {
+            "key_code": "b",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.google.Chrome"}}}]
+        },
+        {
+          "description":  "1Password: Command + Shift + /",
+          "type": "basic",
+          "from": {
+            "key_code": "slash",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.1password.1password"}}}]
+        },
+        {
+          "description":  "Email: Right Command + Shift + E",
+          "type": "basic",
+          "from": {
+            "key_code": "e",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.mimestream.Mimestream"}}}]
+        }
+      ]
+    }
+  ]
+}
