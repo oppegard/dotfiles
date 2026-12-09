@@ -37,15 +37,15 @@ ensure_git_version() {
   }
 
   case "$comparison" in
-  -1)
-    printf 'Git %s or newer is required; found %s at %s.\n' "$required" "$git_output" "$git_path" >&2
-    return 1
-    ;;
-  0 | 1) return 0 ;;
-  *)
-    printf 'Unexpected semver comparison result: %s\n' "$comparison" >&2
-    return 1
-    ;;
+    -1)
+      printf 'Git %s or newer is required; found %s at %s.\n' "$required" "$git_output" "$git_path" >&2
+      return 1
+      ;;
+    0 | 1) return 0 ;;
+    *)
+      printf 'Unexpected semver comparison result: %s\n' "$comparison" >&2
+      return 1
+      ;;
   esac
 }
 

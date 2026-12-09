@@ -7,8 +7,8 @@ while [ -L "$SOURCE_PATH" ]; do
   SOURCE_DIR="$(cd -P "$(dirname "$SOURCE_PATH")" && pwd)"
   SOURCE_PATH="$(readlink "$SOURCE_PATH")"
   case "$SOURCE_PATH" in
-  /*) ;;
-  *) SOURCE_PATH="$SOURCE_DIR/$SOURCE_PATH" ;;
+    /*) ;;
+    *) SOURCE_PATH="$SOURCE_DIR/$SOURCE_PATH" ;;
   esac
 done
 
