@@ -1,11 +1,40 @@
+/*
+
+- https://omarchy.org/manual/hotkeys/
+- Only mapped to *right* command key for now
+- to get bundle ids: mdls -name kMDItemCFBundleIdentifier /Applications/Obsidian.app/
+
+*/
 {
   "title": "App launchers",
   "rules": [
     {
-      "description": "Omarchy-Derived App Launchers", // https://omarchy.org/manual/hotkeys/
-      "manipulators": [ // Only mapped to *right* command key for now
+      "description": "Omarchy-Derived App Launchers",
+      "manipulators": [
         {
-          "description":  "Browser: Command + Shift + Return",
+          "description": "Terminal (Rex): Command + Return",
+          "type": "basic",
+          "from": {
+            "key_code": "return_or_enter",
+            "modifiers": {"mandatory": ["right_command"], "optional": ["caps_lock"]}
+          },
+          "conditions": [
+            // pass through to Rex so cmd+enter opens a new terminal
+            {"type": "frontmost_application_unless", "bundle_identifiers": ["^com\\.superlogical\\.rex$"]}
+          ],
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.superlogical.rex"}}}]
+        },
+        {
+          "description": "AI Agents: Command + Control + Return",
+          "type": "basic",
+          "from": {
+            "key_code": "return_or_enter",
+            "modifiers": {"mandatory": ["right_command", "control"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.t3tools.t3code"}}}]
+        },
+        {
+          "description": "Browser: Command + Shift + Return",
           "type": "basic",
           "from": {
             "key_code": "return_or_enter",
@@ -14,7 +43,7 @@
           "to": [{"software_function": {"open_application": {"bundle_identifier": "com.google.Chrome"}}}]
         },
         {
-          "description":  "Browser: Command + Shift + B",
+          "description": "Browser: Command + Shift + B",
           "type": "basic",
           "from": {
             "key_code": "b",
@@ -23,7 +52,7 @@
           "to": [{"software_function": {"open_application": {"bundle_identifier": "com.google.Chrome"}}}]
         },
         {
-          "description":  "1Password: Command + Shift + /",
+          "description": "1Password: Command + Shift + /",
           "type": "basic",
           "from": {
             "key_code": "slash",
@@ -32,13 +61,76 @@
           "to": [{"software_function": {"open_application": {"bundle_identifier": "com.1password.1password"}}}]
         },
         {
-          "description":  "Email: Right Command + Shift + E",
+          "description": "Calendar: Command + Shift + C",
+          "type": "basic",
+          "from": {
+            "key_code": "c",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.flexibits.fantastical2.mac"}}}]
+        },
+        {
+          "description": "Email: Command + Shift + E",
           "type": "basic",
           "from": {
             "key_code": "e",
             "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
           },
           "to": [{"software_function": {"open_application": {"bundle_identifier": "com.mimestream.Mimestream"}}}]
+        },
+        {
+          "description": "Finder: Command + Shift + F",
+          "type": "basic",
+          "from": {
+            "key_code": "f",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.apple.finder"}}}]
+        },
+        {
+          "description": "Messages: Command + Shift + G",
+          "type": "basic",
+          "from": {
+            "key_code": "g",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.apple.MobileSMS"}}}]
+        },
+        {
+          "description": "Slack: Command + Shift + Option + G",
+          "type": "basic",
+          "from": {
+            "key_code": "g",
+            "modifiers": {"mandatory": ["right_command", "option", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.tinyspeck.slackmacgap"}}}]
+        },
+        {
+          "description": "Obsidian: Command + Shift + O",
+          "type": "basic",
+          "from": {
+            "key_code": "o",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "md.obsidian"}}}]
+        },
+        {
+          "description": "Calculator: Command + Shift + Q",
+          "type": "basic",
+          "from": {
+            "key_code": "q",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.apple.calculator"}}}]
+        },
+        {
+          "description": "Activity Monitor: Command + Shift + T",
+          "type": "basic",
+          "from": {
+            "key_code": "t",
+            "modifiers": {"mandatory": ["right_command", "shift"], "optional": ["caps_lock"]}
+          },
+          "to": [{"software_function": {"open_application": {"bundle_identifier": "com.apple.ActivityMonitor"}}}]
         }
       ]
     }
