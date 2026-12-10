@@ -10,7 +10,12 @@ local globalMise = (Builtins.mise_config_dir) {
 }
 
 steps {
-  ["betterleaks"] = Builtins.betterleaks
+  ["betterleaks"] = (Builtins.betterleaks) {
+    check = new CommandSpec {
+      command = "betterleaks dir --redact --verbose --no-banner --log-level warn {{ files }}"
+      effect = "read"
+    }
+  }
   ["check_case_conflict"] = Builtins.check_case_conflict
   ["check_executables_have_shebangs"] = Builtins.check_executables_have_shebangs
   ["check_merge_conflict"] = Builtins.check_merge_conflict
