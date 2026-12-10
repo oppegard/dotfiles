@@ -35,7 +35,7 @@
       "bool" : false
     },
     "disabledApps" : {
-      "string" : "[\"pl.maketheweb.cleanshotx\"]"
+      "string" : "[\"pl.maketheweb.cleanshotx\",\"co.hypercritical.JettyPro\"]"
     },
     "enhancedUI" : {
       "int" : 1
@@ -89,7 +89,7 @@
       "int" : 1
     },
     "reticleColor" : {
-      "string" : "{\"alpha\":0.5,\"red\":0.8,\"green\":0.3,\"blue\":0.2}"
+      "string" : "{\"blue\":0.2,\"red\":0.8,\"green\":0.3,\"alpha\":0.5}"
     },
     "saveLayoutShortcut" : {
       "string" : "null"
@@ -428,6 +428,6 @@
       "modifierFlags" : 0
     }
   },
-  "timestamp" : 818115459.372049,
-  "version" : "249"
+  "timestamp" : 818619115.158826,
+  "version" : "251"
 }
