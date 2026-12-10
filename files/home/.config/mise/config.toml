@@ -11,7 +11,7 @@ idiomatic_version_file_enable_tools = ["node", "ruby"]
 locked = true
 locked_scopes = ["global", "system"]
 lockfile = true
-lockfile_platforms = ["linux-x64", "macos-arm64"]
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 minimum_release_age = "7d"
 
 
@@ -147,7 +147,7 @@ ripgrep = "latest"
 ruby = "4"
 shellcheck = "latest"
 
-"aqua:Latias94/merman" = "0.9"
+"github:Latias94/merman" = "0.9"
 "aqua:hashicorp/terraform" = "1.16"
 "aqua:terraform-linters/tflint" = "latest"
 "github:noirbizarre/git-wipe" = "latest"

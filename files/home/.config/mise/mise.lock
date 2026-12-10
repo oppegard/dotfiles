@@ -7,6 +7,12 @@ version = "1.4.0"
 backend = "aqua:FiloSottile/age"
 specifiers = ["1"]
 
+[tools.age."platforms.linux-arm64"]
+checksum = "sha256:2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436"
+url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765393"
+provenance = "github-attestations"
+
 [tools.age."platforms.linux-x64"]
 checksum = "sha256:63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
 url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz"
@@ -19,27 +25,14 @@ url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-da
 url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765288"
 provenance = "github-attestations"
 
-[[tools."aqua:Latias94/merman"]]
-version = "0.9.4"
-backend = "aqua:Latias94/merman"
-specifiers = ["0.9"]
-
-[tools."aqua:Latias94/merman"."platforms.linux-x64"]
-checksum = "sha256:663b49177f0d7f6f07944b72cdb13660917a692e354402d6aa685c08cf2d1c4c"
-checksum_source = "mise-versions"
-url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132180"
-
-[tools."aqua:Latias94/merman"."platforms.macos-arm64"]
-checksum = "sha256:adea6418737b2739c6fc1b13ab1cc9b46f0a5a8c1be186f00086a3b4aa9ae916"
-checksum_source = "mise-versions"
-url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aarch64-apple-darwin.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132112"
-
 [[tools."aqua:hashicorp/terraform"]]
 version = "1.16.7"
 backend = "aqua:hashicorp/terraform"
 specifiers = ["1.16"]
+
+[tools."aqua:hashicorp/terraform"."platforms.linux-arm64"]
+checksum = "sha256:2d6a3f1098de94f1672aaa4e6873ef91ade9eac38851d3a403e2009193208de4"
+url = "https://releases.hashicorp.com/terraform/1.16.7/terraform_1.16.7_linux_arm64.zip"
 
 [tools."aqua:hashicorp/terraform"."platforms.linux-x64"]
 checksum = "sha256:5454efcf7fc87f0c2113111b9a5c7182f0ca1c6f0f23a1e110a50770a8fe473b"
@@ -53,6 +46,12 @@ url = "https://releases.hashicorp.com/terraform/1.16.7/terraform_1.16.7_darwin_a
 version = "0.66.0"
 backend = "aqua:terraform-linters/tflint"
 specifiers = ["latest"]
+
+[tools."aqua:terraform-linters/tflint"."platforms.linux-arm64"]
+checksum = "sha256:1105a0a5ddee7cdac7957a3475571a946b839192ea1bc0c722c6c4686001067e"
+url = "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip"
+url_api = "https://api.github.com/repos/terraform-linters/tflint/releases/assets/724463994"
+provenance = "github-attestations"
 
 [tools."aqua:terraform-linters/tflint"."platforms.linux-x64"]
 checksum = "sha256:22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e"
@@ -70,6 +69,16 @@ provenance = "github-attestations"
 version = "1.4.5"
 backend = "core:bun"
 specifiers = ["1"]
+
+[tools.bun."platforms.linux-arm64"]
+checksum = "sha256:18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782468"
+
+[tools.bun."platforms.linux-arm64-musl"]
+checksum = "sha256:d655765d3a0c0fdf707e27c7aa1a4f2c84f1bbc1f759db7e6e3d3c5be414396c"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782668"
 
 [tools.bun."platforms.linux-x64"]
 checksum = "sha256:94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"
@@ -101,6 +110,12 @@ version = "2.106.0"
 backend = "aqua:cli/cli"
 specifiers = ["2"]
 
+[tools.gh."platforms.linux-arm64"]
+checksum = "sha256:5e8a0c51e1a8345f36bd0b8bb88604b6a5388df16f3ab3e3b9b6d794fa223a67"
+url = "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/793444867"
+provenance = "github-attestations"
+
 [tools.gh."platforms.linux-x64"]
 checksum = "sha256:a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033"
 url = "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_amd64.tar.gz"
@@ -118,6 +133,12 @@ version = "3.8.0"
 backend = "aqua:git-lfs/git-lfs"
 specifiers = ["3.8.0"]
 
+[tools.git-lfs."platforms.linux-arm64"]
+checksum = "sha256:ac9c8efac980bb0505ead384d087e2acb6486fd8498691a2165fa174ec6118c2"
+checksum_source = "mise-versions"
+url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.0/git-lfs-linux-arm64-v3.8.0.tar.gz"
+url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/532993825"
+
 [tools.git-lfs."platforms.linux-x64"]
 checksum = "sha256:e455e00f15d9b95661b8d53498ffb0c3367962cf1ec73c31ab7369516cd6ab8d"
 url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.0/git-lfs-linux-amd64-v3.8.0.tar.gz"
@@ -128,10 +149,39 @@ checksum = "sha256:caff76a7d070d8160c89bc39b6e85d98f24135b6fed038a3b4de2590d2510
 url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.0/git-lfs-darwin-arm64-v3.8.0.zip"
 url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/532993595"
 
+[[tools."github:Latias94/merman"]]
+version = "0.9.4"
+backend = "github:Latias94/merman"
+specifiers = ["0.9"]
+
+[tools."github:Latias94/merman"."platforms.linux-arm64"]
+checksum = "sha256:5cf519213bd7840b0a07e562ce441702e0e3001ee5ef691270bb21a5ed07808c"
+url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132143"
+provenance = "github-attestations"
+
+[tools."github:Latias94/merman"."platforms.linux-x64"]
+checksum = "sha256:663b49177f0d7f6f07944b72cdb13660917a692e354402d6aa685c08cf2d1c4c"
+url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132180"
+provenance = "github-attestations"
+
+[tools."github:Latias94/merman"."platforms.macos-arm64"]
+checksum = "sha256:adea6418737b2739c6fc1b13ab1cc9b46f0a5a8c1be186f00086a3b4aa9ae916"
+url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132112"
+provenance = "github-attestations"
+
 [[tools."github:noirbizarre/git-wipe"]]
 version = "0.9.0"
 backend = "github:noirbizarre/git-wipe"
 specifiers = ["latest"]
+
+[tools."github:noirbizarre/git-wipe"."platforms.linux-arm64"]
+checksum = "sha256:ead91ac0e49cdf47d97c1139bea71b7c7539369b46a1ee9518d5e1456ee4dfc4"
+checksum_source = "mise-versions"
+url = "https://github.com/noirbizarre/git-wipe/releases/download/0.9.0/git-wipe_0.9.0_linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/812182079"
 
 [tools."github:noirbizarre/git-wipe"."platforms.linux-x64"]
 checksum = "sha256:c5b1320f704206b987a8ce373501bdbf8b314ef440c948aef096494432df8125"
@@ -150,6 +200,10 @@ version = "1.27.4"
 backend = "core:go"
 specifiers = ["1.27"]
 
+[tools.go."platforms.linux-arm64"]
+checksum = "sha256:3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+url = "https://dl.google.com/go/go1.27.4.linux-arm64.tar.gz"
+
 [tools.go."platforms.linux-x64"]
 checksum = "sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
 url = "https://dl.google.com/go/go1.27.4.linux-amd64.tar.gz"
@@ -162,6 +216,12 @@ url = "https://dl.google.com/go/go1.27.4.darwin-arm64.tar.gz"
 version = "2.0.2"
 backend = "aqua:charmbracelet/gum"
 specifiers = ["2"]
+
+[tools.gum."platforms.linux-arm64"]
+checksum = "sha256:8ebf8b54ec1e8c81f2bb58b59ff9b70998186a4d11375f0cf357b80e0ccfa1d5"
+url = "https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/charmbracelet/gum/releases/assets/585508724"
+provenance = "cosign"
 
 [tools.gum."platforms.linux-x64"]
 checksum = "sha256:d842e06d93dbed90af48cb8dd10698db6f22e331fc40346bb37bbc753109edc2"
@@ -180,6 +240,12 @@ version = "2.15.0"
 backend = "packslip:github.com/jdx/hk"
 specifiers = ["latest"]
 
+[tools.hk."platforms.linux-arm64"]
+checksum = "sha256:5f438dbaee53997ae8caa388efb01f1e45ff41325672d4b9f5a061dfb8d4ed7b"
+url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-aarch64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
 [tools.hk."platforms.linux-x64"]
 checksum = "sha256:9fb1a9b2466442cce5b3c57db3550a4a248c0566f2ba7ca4a31aa39fb23e1f08"
 url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-x86_64-unknown-linux-gnu.tar.gz"
@@ -196,6 +262,12 @@ repository_ids = { repository = "922514152" }
 version = "2.7.0"
 backend = "packslip:github.com/jdx/jactionlint"
 specifiers = ["2"]
+
+[tools.jactionlint."platforms.linux-arm64"]
+checksum = "sha256:a615936cb17f36a9a6472d3a402a0752403b49c5cf18c1820cdbc74012759fa4"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_linux_arm64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
+repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.linux-x64"]
 checksum = "sha256:a86405db17b2dd04c0b431d07da7c4cc3ff49f13f5b3c0f72d732d72af4bee7a"
@@ -214,6 +286,12 @@ version = "0.25.2"
 backend = "aqua:jesseduffield/lazydocker"
 specifiers = ["latest"]
 
+[tools.lazydocker."platforms.linux-arm64"]
+checksum = "sha256:005c38b685aaa557e7d646d83a3dadb5024340eeed8c6a2e1949eee6f530de23"
+checksum_source = "mise-versions"
+url = "https://github.com/jesseduffield/lazydocker/releases/download/v0.25.2/lazydocker_0.25.2_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazydocker/releases/assets/399711570"
+
 [tools.lazydocker."platforms.linux-x64"]
 checksum = "sha256:0d9dbfc26068b218e7ed84b104748cadc6e3cf733c0afd35465306fb39b9523c"
 url = "https://github.com/jesseduffield/lazydocker/releases/download/v0.25.2/lazydocker_0.25.2_Linux_x86_64.tar.gz"
@@ -228,6 +306,12 @@ url_api = "https://api.github.com/repos/jesseduffield/lazydocker/releases/assets
 version = "0.66.3"
 backend = "aqua:jesseduffield/lazygit"
 specifiers = ["latest"]
+
+[tools.lazygit."platforms.linux-arm64"]
+checksum = "sha256:ac0b48237f3d0283813e7154ec063237e519532feb0470c0881a1793ee78fd42"
+checksum_source = "mise-versions"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/722269035"
 
 [tools.lazygit."platforms.linux-x64"]
 checksum = "sha256:0a23f429a95f0d09db298b3c291536d818de066aa5a85c255806f0490ff6656b"
@@ -246,6 +330,10 @@ version = "26.14.0"
 backend = "core:node"
 specifiers = ["lts"]
 
+[tools.node."platforms.linux-arm64"]
+checksum = "sha256:206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.gz"
+
 [tools.node."platforms.linux-x64"]
 checksum = "sha256:a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c"
 url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz"
@@ -258,6 +346,12 @@ url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz"
 version = "16.0.0"
 backend = "aqua:BurntSushi/ripgrep"
 specifiers = ["latest"]
+
+[tools.ripgrep."platforms.linux-arm64"]
+checksum = "sha256:0b0bddcfaf42be1f3c56bf929d70defd1a2d96f2577aecbd7029a3734ddb4740"
+url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739969"
+provenance = "github-attestations"
 
 [tools.ripgrep."platforms.linux-x64"]
 checksum = "sha256:165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03"
@@ -282,6 +376,11 @@ precompiled_url = "jdx/ruby"
 ruby_build_repo = "https://github.com/rbenv/ruby-build.git"
 ruby_install = "false"
 
+[tools.ruby."platforms.linux-arm64"]
+checksum = "sha256:7fc0d41eeb2224105a9ec6d4376f6e3d0cf84889eb5e65916f3876ccb234e4f2"
+url = "https://github.com/jdx/ruby/releases/download/4.0.10-2/ruby-4.0.10.arm64_linux.tar.gz"
+provenance = "github-attestations"
+
 [tools.ruby."platforms.linux-x64"]
 checksum = "sha256:d3d209d2369105c59423c838e9c9942e65ebf491ba4a4f8da5dfaea6c2fce5c2"
 url = "https://github.com/jdx/ruby/releases/download/4.0.10-2/ruby-4.0.10.x86_64_linux.tar.gz"
@@ -296,6 +395,12 @@ provenance = "github-attestations"
 version = "0.11.0"
 backend = "aqua:koalaman/shellcheck"
 specifiers = ["latest"]
+
+[tools.shellcheck."platforms.linux-arm64"]
+checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
 
 [tools.shellcheck."platforms.linux-x64"]
 checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
