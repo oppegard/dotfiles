@@ -152,3 +152,4 @@ shellcheck = "latest"
 "aqua:hashicorp/terraform" = "1.16"
 "aqua:terraform-linters/tflint" = "latest"
 "github:noirbizarre/git-wipe" = "latest"
+"github:mattt/mdexclude" = { version = "0.1.0", os = ["macos"] }
