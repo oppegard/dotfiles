@@ -1,4 +1,4 @@
-min_version = "2026.10.24"
+min_version = "2026.12.4"
 
 
 [settings]
@@ -13,6 +13,7 @@ locked_scopes = ["global", "system"]
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 minimum_release_age = "7d"
+skills.global_dirs = [".agents/skills", ".claude/skills"]
 
 
 [settings.ruby]

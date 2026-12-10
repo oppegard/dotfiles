@@ -1,4 +1,4 @@
-min_version = "2026.10.24"
+min_version = "2026.12.4"
 
 
 [settings]
@@ -6,8 +6,12 @@ idiomatic_version_file_enable_tools = ["go"]
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 minimum_release_age = "7d"
-skills.auto_sync = true
-skills.prune = true
+
+
+[settings.skills]
+auto_sync = true
+prune = true
+dirs = [".agents/skills", ".claude/skills"]
 
 
 [tools]
