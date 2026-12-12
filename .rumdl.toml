@@ -7,8 +7,8 @@
 # https URL, so rumdl does not wrap one in angle brackets.
 #
 # Remaining per-file ignores are ones rumdl cannot fix, or should not rewrite:
-# MD025 on files/home/.codex/AGENTS.md (generated pstack heading) and MD057 on
-# the listed plan and research notes (links to paths outside this repository).
+# MD022 and MD025 preserve generated pstack headings in both Codex files.
+# MD057 allows links to paths outside this repository in plan and research notes.
 # Skill files satisfy MD041 through front-matter-title-pattern below.
 
 [global]
@@ -27,5 +27,5 @@ front-matter-title-pattern = "^(name|title):"
 "docs/plans/20260929-pre-commit-secret-e2e.md" = ["MD057"]
 "docs/plans/20261001-git-tab-completion-regression.md" = ["MD057"]
 "docs/research/20260917-macos-27-menu-bar-order-automation.md" = ["MD057"]
-"files/home/.codex/AGENTS.md" = ["MD025"]
-"files/home/.codex/pstack-models.md" = ["MD025"]
+"files/home/.codex/AGENTS.md" = ["MD022", "MD025"]
+"files/home/.codex/pstack-models.md" = ["MD022", "MD025"]
