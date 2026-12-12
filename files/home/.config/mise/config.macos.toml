@@ -37,6 +37,12 @@ group = "wheel"
 mode = "0755"
 
 
+# Use post-tools, not the bootstrap task: bin/bootstrap and bin/setup.sh run
+# the task step before they install tools, and mdexclude is a tool.
+[bootstrap.hooks]
+post-tools = "mise run spotlight:exclude"
+
+
 [bootstrap.macos.trackpad]
 tap_to_click = true
 
@@ -170,3 +176,23 @@ value = []
   mode = "copy"
 }
 "~/Library/Application Support/Tuna/config.toml" = "~/.dotfiles/files/home/Library/Application Support/Tuna/config.toml"
+
+
+[tasks."spotlight:exclude"]
+description = "Exclude directories from Spotlight and fail on unlisted exclusions"
+env.SPOTLIGHT_EXCLUDES = """
+{{ env.HOME }}/.claude
+{{ env.HOME }}/.codex
+{{ env.HOME }}/src
+"""
+run = '''
+for dir in $SPOTLIGHT_EXCLUDES; do
+  mkdir -p "$dir"
+  mdexclude add "$dir"
+done
+excluded="$(mdexclude list)"
+if echo "$excluded" | grep -vxF "$SPOTLIGHT_EXCLUDES"; then
+  echo "Spotlight excludes the directories above, but SPOTLIGHT_EXCLUDES does not list them." >&2
+  exit 1
+fi
+'''

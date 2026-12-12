@@ -169,6 +169,23 @@ func TestDotfBootstrapTwice(t *testing.T) {
 					t.Fatal(err)
 				}
 			})
+			t.Run(fmt.Sprintf("spotlight_exclusions_after_run_%d", run), func(t *testing.T) {
+				// The spotlight:exclude task fails on an unlisted exclusion, so
+				// any entry here proves that the post-tools hook ran the task.
+				cmd := exec.CommandContext(t.Context(), mise, "exec", "--", "mdexclude", "list")
+				cmd.Dir = home
+				cmd.Env = commandEnv
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr
+				excluded, err := cmd.Output()
+				if err != nil {
+					t.Fatalf("cannot list Spotlight exclusions: %v\n%s", err, stderr.String())
+				}
+				if strings.TrimSpace(string(excluded)) == "" {
+					t.Fatal("bootstrap left no Spotlight exclusions; the post-tools hook did not run spotlight:exclude")
+				}
+				t.Logf("Spotlight excludes:\n%s", excluded)
+			})
 		}
 		t.Logf("dotf run %d completed", run)
 	}

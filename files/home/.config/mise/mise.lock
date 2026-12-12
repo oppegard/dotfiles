@@ -172,6 +172,17 @@ url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aa
 url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132112"
 provenance = "github-attestations"
 
+[[tools."github:mattt/mdexclude"]]
+version = "0.1.0"
+backend = "github:mattt/mdexclude"
+specifiers = ["0.1.0"]
+
+[tools."github:mattt/mdexclude"."platforms.macos-arm64"]
+checksum = "sha256:6318bdac1dd4dc9ce00ba47d8316555d7ec16bb079dc6fe82984564a194a4a57"
+checksum_source = "mise-versions"
+url = "https://github.com/mattt/mdexclude/releases/download/v0.1.0/mdexclude_0.1.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mattt/mdexclude/releases/assets/860587690"
+
 [[tools."github:noirbizarre/git-wipe"]]
 version = "0.9.0"
 backend = "github:noirbizarre/git-wipe"
