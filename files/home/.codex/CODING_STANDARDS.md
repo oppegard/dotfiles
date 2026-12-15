@@ -10,7 +10,8 @@
    Name the file `YYYYMMDD-<kebab-case-topic>.md`.
    Use the local date. Do not overwrite an existing file.
 2. Include the proposed changes, the reasons, and a task checklist.
-   Get approval before you implement a significant change.
+   Get approval before you implement it when the working agreements in
+   `AGENTS.md` / `CLAUDE.md` require a plan.
 3. Keep the plan file current until you publish the plan in a PR comment.
    During this stage, the file is the source of truth.
 4. Put the complete plan and current checklist in a separate PR comment

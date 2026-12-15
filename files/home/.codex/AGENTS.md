@@ -7,7 +7,11 @@
 - Merge a PR only with my approval. Include the PR number in the final
   merge commit title, e.g. `feat(topic): descriptive (#7)`. Preserve the
   `(#<PR number>)` suffix when a skill or tool supplies or rewrites the title.
-- Before implementing a significant change, write a plan and get approval.
+- Write a plan and get my approval before you implement a change that
+  changes a public API, schema, or data format; adds a migration; crosses
+  a service or module boundary; removes existing behavior; or is hard to
+  reverse. Make routine, reversible edits without a plan, such as a fix
+  inside one module, tests, or docs.
 - At session start, read every `AGENTS.md` from the working directory
   through the filesystem root. Skip any `AGENTS.md` that is the same file
   as a `CLAUDE.md` already loaded.
