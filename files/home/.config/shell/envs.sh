@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 
 export PATH="$PATH:$HOME/.local/bin"
+export DO_NOT_TRACK=1
 export EDITOR="nvim"
 
 export HISTSIZE=10000
