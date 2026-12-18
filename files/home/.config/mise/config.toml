@@ -82,6 +82,8 @@ mode = "symlink-each"
 "~/.codex/CODING_STANDARDS.md" = "~/.dotfiles/files/home/.codex/CODING_STANDARDS.md"
 "~/.codex/pstack-models.md" = "~/.dotfiles/files/home/.codex/pstack-models.md"
 
+"~/.docker/config.json" = "~/.dotfiles/files/home/.docker/config.json"
+
 "~/.bash_profile" = "~/.dotfiles/files/home/.bash_profile"
 "~/.bashrc" = "~/.dotfiles/files/home/.bashrc"
 "~/.bunfig.toml" = "~/.dotfiles/files/home/.bunfig.toml"
