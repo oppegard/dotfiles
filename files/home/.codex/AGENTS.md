@@ -2,6 +2,11 @@
 
 - Ask before adding production dependencies.
 - Create or edit README files only when I explicitly request it.
+- Before using a service's API directly, always check Executor for
+  relevant skills (`mcp__executor__skills`) and tools (`mcp__executor__search`).
+  Do this even if the service is absent from the top-level tool list.
+  Read applicable skills and prefer Executor tools. Fall back to direct
+  API access only if Executor is unavailable or cannot complete the task.
 - Keep infrastructure tools and APIs read-only. Never mutate or destroy
   infrastructure. Respect API rate limits.
 - Merge a PR only with my approval. Include the PR number in the final
