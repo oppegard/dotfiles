@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#MISE description="Back up Executor data to 1Password"
+#MISE env.OP_ACCOUNT="{% if 'work' in mise_env %}focusedlabs.1password.com{% elif 'home' in mise_env %}my.1password.com{% else %}set-mise-env-to-work-or-home{% endif %}"
+
+set -euo pipefail
+
+backups_to_keep=10
+image=$(docker container inspect --format '{{.Config.Image}}' executor)
+title="executor-${image##*:}-$(date -u +%Y%m%dT%H%M%SZ)"
+
+# Sign in while Executor is still up; op whoami fails instead of prompting.
+op vault list >/dev/null
+
+# The database needs a clean stop for a consistent copy.
+(
+	trap 'docker start executor >/dev/null' EXIT
+	docker stop executor >/dev/null
+	docker cp executor:/app/data - | gzip |
+		op document create - --title "$title" --file-name executor-data.tgz --tags executor-backup >/dev/null
+)
+op document get "$title" | tar -tzf - data >/dev/null
+echo "Backup: $title"
+echo "Restore: mise run executor:restore $title"
+
+# Shared vaults can hold other people's backups, so prune only the new backup's vault.
+# Sort by the UTC time in the title; op mixes time zones in created_at.
+old=$(op item list --tags executor-backup --format json | jq -r --arg title "$title" --argjson keep "$backups_to_keep" '
+	(.[] | select(.title == $title) | .vault.id) as $vault
+	| map(select(.vault.id == $vault)) | sort_by(.title | split("-") | last) | reverse | .[$keep:][].id')
+for id in $old; do
+	op document delete "$id"
+	echo "Deleted old backup: $id"
+done
