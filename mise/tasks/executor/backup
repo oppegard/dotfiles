@@ -20,7 +20,8 @@ op vault list >/dev/null
 		op document create - --title "$title" --file-name executor-data.tgz --tags executor-backup >/dev/null
 )
 op document get "$title" | tar -tzf - data >/dev/null
-echo "Backup: $title"
+size=$(op item get "$title" --format json | jq -r '.files[0].size / 1048576 * 10 | round / 10')
+echo "Backup: $title (${size}MB)"
 echo "Restore: mise run executor:restore $title"
 
 # Shared vaults can hold other people's backups, so prune only the new backup's vault.
