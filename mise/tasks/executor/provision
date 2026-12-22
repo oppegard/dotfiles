@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Provision the Executor image and app data volume"
+
+set -euo pipefail
+
+volume=executor-app-data
+docker volume create --label keep=true "$volume" >/dev/null
+label=$(docker volume inspect --format '{{.Labels.keep}}' "$volume")
+if [[ "$label" != true ]]; then
+	echo "Existing volume $volume does not have keep=true; Docker cannot update its labels." >&2
+	exit 1
+fi
+
+docker pull ghcr.io/usefulsoftwareco/executor-selfhost:2.0.0-beta.93
