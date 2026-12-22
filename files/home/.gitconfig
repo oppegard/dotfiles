@@ -24,7 +24,8 @@
 [apply]
 	whitespace = nowarn
 [blame]
-	# ignoreRevsFile = .git-blame-ignore-revs
+	markIgnoredLines = true
+	markUnblamableLines = true
 [branch]
 	autosetupmerge = true
 	autosetuprebase = always
@@ -42,6 +43,7 @@
 	algorithm = histogram
 [fetch]
 	prune = true
+	writeCommitGraph = true
 [include]
 	path = ~/.config/git/local
 [merge]
@@ -94,3 +96,5 @@
 [hook "hk-pre-commit"]
 	command = test \"${HK:-1}\" = \"0\" || ~/.local/bin/mise x hk -- hk run pre-commit --from-hook --staged
 	event = pre-commit
+[transfer]
+	connectivityCheck = auto
