@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Provision the Executor image and app data volume"
-#MISE extends="executor"
+#MISE env._.file="mise/tasks/executor/.env"
 
 set -euo pipefail
 
