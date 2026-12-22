@@ -36,13 +36,13 @@ builtin = "history-watch"
 git_email = "mise@{hostname}"
 
 
-[dotfile_groups.agents]
-root = "files/home/.agents"
-target = "~/.agents"
-mode = "symlink-each"
-
-
 [dotfiles]
+# Codex follows skill directory links but skips symlinked SKILL.md files.
+"~/.agents/skills/executor" = "~/.dotfiles/files/home/.agents/skills/executor"
+"~/.claude/skills/executor" = "~/.dotfiles/files/home/.agents/skills/executor"
+"~/.agents/skills/in-your-own-words" = "~/.dotfiles/files/home/.agents/skills/in-your-own-words"
+"~/.claude/skills/in-your-own-words" = "~/.dotfiles/files/home/.agents/skills/in-your-own-words"
+
 "~/.config/mise/config.home.toml" = "~/.dotfiles/files/home/.config/mise/config.home.toml"
 "~/.config/mise/config.linux.toml" = "~/.dotfiles/files/home/.config/mise/config.linux.toml"
 "~/.config/mise/config.macos.toml" = "~/.dotfiles/files/home/.config/mise/config.macos.toml"
