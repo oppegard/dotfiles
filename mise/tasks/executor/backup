@@ -12,9 +12,10 @@ title="executor-${image##*:}-$(date -u +%Y%m%dT%H%M%SZ)"
 op vault list >/dev/null
 
 # The database needs a clean stop for a consistent copy.
+# Executor allows itself 15 seconds to stop; Docker kills it after 10 by default.
 (
 	trap 'docker start executor >/dev/null' EXIT
-	docker stop executor >/dev/null
+	docker stop --timeout 30 executor >/dev/null
 	docker cp executor:/app/data - | gzip |
 		op document create - --title "$title" --file-name executor-data.tgz --tags executor-backup >/dev/null
 )
