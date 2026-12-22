@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#MISE description="Restore Executor data from 1Password"
+#MISE confirm={message="Replace all current Executor data with this backup?", default="no"}
+#MISE env._.file="mise/tasks/executor/.env"
+#MISE env.OP_ACCOUNT="{% if 'work' in mise_env %}focusedlabs.1password.com{% elif 'home' in mise_env %}my.1password.com{% else %}set-mise-env-to-work-or-home{% endif %}"
+#USAGE arg "<backup>" help="Backup title or item ID; list them with: op item list --account <account> --tags executor-backup"
+
+set -euo pipefail
+
+backup=${usage_backup?}
+helper=executor-restore
+
+# Naming data makes tar reject an empty archive.
+op document get "$backup" | tar -tzf - data >/dev/null
+
+docker rm -f executor "$helper" >/dev/null
+# docker cp merges, so stale database files would corrupt the restore.
+docker volume rm -f "$EXECUTOR_VOLUME" >/dev/null
+mise run executor:provision
+
+trap 'docker rm -f "$helper" >/dev/null' EXIT
+docker create --name "$helper" --mount "type=volume,src=$EXECUTOR_VOLUME,dst=/app/data" "$EXECUTOR_IMAGE" >/dev/null
+op document get "$backup" | docker cp - "$helper:/app"
+docker rm "$helper" >/dev/null
+
+mise run executor:run
