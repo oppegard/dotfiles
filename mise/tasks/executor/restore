@@ -1,17 +1,30 @@
 #!/usr/bin/env bash
 #MISE description="Restore Executor data from 1Password"
-#MISE confirm={message="Replace all current Executor data with this backup?", default="no"}
 #MISE env._.file="mise/tasks/executor/.env"
 #MISE env.OP_ACCOUNT="{% if 'work' in mise_env %}focusedlabs.1password.com{% elif 'home' in mise_env %}my.1password.com{% else %}set-mise-env-to-work-or-home{% endif %}"
-#USAGE arg "<backup>" help="Backup title or item ID; list them with: op item list --account <account> --tags executor-backup"
+#USAGE arg "[backup]" help="Backup title; omit it to choose from a list"
 
 set -euo pipefail
 
-backup=${usage_backup?}
 helper=executor-restore
+backup=${usage_backup:-}
+if [[ -z "$backup" ]]; then
+	backup=$(op item list --tags executor-backup --format json |
+		jq -r 'map(.title) | sort_by(split("-") | last) | reverse | .[]' |
+		gum choose --header "Choose an Executor backup to restore:")
+fi
+
+version=${backup#executor-}
+version=${version%-*}
+if [[ "$version" != "${EXECUTOR_IMAGE##*:}" ]]; then
+	echo "Backup is from $version, but .env has ${EXECUTOR_IMAGE##*:}." >&2
+	echo "Set the EXECUTOR_IMAGE version to $version in mise/tasks/executor/.env, then retry." >&2
+	exit 1
+fi
 
 # Naming data makes tar reject an empty archive.
 op document get "$backup" | tar -tzf - data >/dev/null
+gum confirm --default=no "Replace all current Executor data with $backup?"
 
 docker rm -f executor "$helper" >/dev/null
 # docker cp merges, so stale database files would corrupt the restore.
