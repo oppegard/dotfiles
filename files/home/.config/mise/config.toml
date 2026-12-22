@@ -20,6 +20,10 @@ skills.global_dirs = [".agents/skills", ".claude/skills"]
 compile = false
 
 
+[env]
+EXECUTOR_HOST = { default = "http://localhost:4400" }
+
+
 [bootstrap.hooks]
 post-packages = 'bash "$HOME/.dotfiles/bin/hooks/post-packages-hook.sh"'
 
@@ -151,6 +155,7 @@ ruby = "4"
 shellcheck = "latest"
 
 "github:Latias94/merman" = "0.9"
+"github:UsefulSoftwareCo/executor" = { version = "2", version_prefix = "executor@", prerelease = true }
 "aqua:hashicorp/terraform" = "1.16"
 "aqua:terraform-linters/tflint" = "latest"
 "github:noirbizarre/git-wipe" = "latest"

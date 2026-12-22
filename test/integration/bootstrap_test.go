@@ -75,7 +75,7 @@ func TestDotfBootstrapTwice(t *testing.T) {
 			t.Fatalf("cannot inspect %s: %v", chshPath, err)
 		}
 	}
-	for _, name := range []string{".bash_profile", ".bashrc", ".gitconfig"} {
+	for _, name := range []string{".bash_profile", ".bashrc", ".docker/config.json", ".gitconfig"} {
 		if err := os.Remove(filepath.Join(home, name)); err != nil && !os.IsNotExist(err) {
 			t.Fatal(err)
 		}

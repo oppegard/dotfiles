@@ -172,6 +172,32 @@ url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aa
 url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132112"
 provenance = "github-attestations"
 
+[[tools."github:UsefulSoftwareCo/executor"]]
+version = "2.0.0-beta.90"
+backend = "github:UsefulSoftwareCo/executor"
+specifiers = ["2"]
+
+[tools."github:UsefulSoftwareCo/executor".options]
+version_prefix = "executor@"
+
+[tools."github:UsefulSoftwareCo/executor"."platforms.linux-arm64"]
+checksum = "sha256:f33f67181fd60f65a1e35aa7510cd96c62a27c2e378b3b660589a93280e898eb"
+checksum_source = "mise-versions"
+url = "https://github.com/UsefulSoftwareCo/executor/releases/download/executor%402.0.0-beta.90/executor-2.0.0-beta.90-linux-arm64.tgz"
+url_api = "https://api.github.com/repos/UsefulSoftwareCo/executor/releases/assets/873723260"
+
+[tools."github:UsefulSoftwareCo/executor"."platforms.linux-x64"]
+checksum = "sha256:59c15967d739288dd050d11542f8100836168578668e37942be42478e899eec4"
+checksum_source = "mise-versions"
+url = "https://github.com/UsefulSoftwareCo/executor/releases/download/executor%402.0.0-beta.90/executor-2.0.0-beta.90-linux-x64.tgz"
+url_api = "https://api.github.com/repos/UsefulSoftwareCo/executor/releases/assets/873723263"
+
+[tools."github:UsefulSoftwareCo/executor"."platforms.macos-arm64"]
+checksum = "sha256:1c54ce59d4a6a72327b5a9e525aaec4cc9dc4ff9ba89ff86d070d0b95e2b1916"
+checksum_source = "mise-versions"
+url = "https://github.com/UsefulSoftwareCo/executor/releases/download/executor%402.0.0-beta.90/executor-2.0.0-beta.90-darwin-arm64.tgz"
+url_api = "https://api.github.com/repos/UsefulSoftwareCo/executor/releases/assets/873724320"
+
 [[tools."github:mattt/mdexclude"]]
 version = "0.1.0"
 backend = "github:mattt/mdexclude"

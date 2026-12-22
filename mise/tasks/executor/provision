@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Provision the Executor image and app data volume"
+#MISE env._.file="mise/tasks/executor/.env"
+
+set -euo pipefail
+
+docker volume create --label keep=true "$EXECUTOR_VOLUME" >/dev/null
+label=$(docker volume inspect --format '{{index .Labels "keep"}}' "$EXECUTOR_VOLUME")
+if [[ "$label" != true ]]; then
+	echo "Existing volume $EXECUTOR_VOLUME does not have keep=true; Docker cannot update its labels." >&2
+	exit 1
+fi
+
+docker pull "$EXECUTOR_IMAGE"

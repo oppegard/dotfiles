@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#MISE description="Run Executor in Docker"
+#MISE env._.file="mise/tasks/executor/.env"
+
+set -euo pipefail
+
+name=executor
+
+if ! docker volume inspect "$EXECUTOR_VOLUME" >/dev/null 2>&1; then
+	echo "Run mise run executor:provision first." >&2
+	exit 1
+fi
+if [[ "$(docker volume inspect --format '{{index .Labels "keep"}}' "$EXECUTOR_VOLUME")" != true ]]; then
+	echo "Volume $EXECUTOR_VOLUME does not have keep=true." >&2
+	exit 1
+fi
+
+if docker container inspect "$name" >/dev/null 2>&1; then
+	if [[ "$(docker container inspect --format '{{index .Config.Labels "dev.mise.task"}}' "$name")" != executor:run ]]; then
+		echo "Container $name exists but was not created by this task." >&2
+		exit 1
+	fi
+	if [[ "$(docker container inspect --format '{{.State.Running}}' "$name")" == true ]]; then
+		echo "Container $name is already running."
+	else
+		docker start "$name"
+	fi
+else
+	docker run -d --name "$name" --init --restart unless-stopped \
+		--label dev.mise.task=executor:run \
+		--env EXECUTOR_DISABLE_ANALYTICS=1 \
+		-p 127.0.0.1:4400:4400 \
+		--mount "type=volume,src=$EXECUTOR_VOLUME,dst=/app/data" \
+		--pull never "$EXECUTOR_IMAGE"
+fi
+echo "Executor: http://localhost:4400"
