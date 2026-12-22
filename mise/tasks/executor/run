@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 #MISE description="Run Executor in Docker"
+#MISE extends="executor"
 
 set -euo pipefail
 
 name=executor
-volume=executor-app-data
-image=ghcr.io/usefulsoftwareco/executor-selfhost:2.0.0-beta.93
 
-if ! docker volume inspect "$volume" >/dev/null 2>&1; then
+if ! docker volume inspect "$EXECUTOR_VOLUME" >/dev/null 2>&1; then
 	echo "Run mise run executor:provision first." >&2
 	exit 1
 fi
-if [[ "$(docker volume inspect --format '{{index .Labels "keep"}}' "$volume")" != true ]]; then
-	echo "Volume $volume does not have keep=true." >&2
+if [[ "$(docker volume inspect --format '{{index .Labels "keep"}}' "$EXECUTOR_VOLUME")" != true ]]; then
+	echo "Volume $EXECUTOR_VOLUME does not have keep=true." >&2
 	exit 1
 fi
 
@@ -31,7 +30,7 @@ else
 		--label dev.mise.task=executor:run \
 		--env EXECUTOR_DISABLE_ANALYTICS=1 \
 		-p 127.0.0.1:4400:4400 \
-		--mount "type=volume,src=$volume,dst=/app/data" \
-		--pull never "$image"
+		--mount "type=volume,src=$EXECUTOR_VOLUME,dst=/app/data" \
+		--pull never "$EXECUTOR_IMAGE"
 fi
 echo "Executor: http://localhost:4400"
