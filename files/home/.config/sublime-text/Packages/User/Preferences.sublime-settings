@@ -1,7 +1,7 @@
 {
 	"caret_style": "blink",
-	"font_face": "PragmataPro",
-	"font_size": 18,
+	"font_face": "Berkeley Mono",
+	"font_size": 15,
 	"git_diff_target": "head",
 	"ignored_packages":
 	[

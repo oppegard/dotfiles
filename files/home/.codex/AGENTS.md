@@ -38,11 +38,9 @@ Apply these rules to coding and non-coding tasks:
   relationships, processes, decisions, architecture, flow, state, sequence,
   or dependencies.
 - Prefer Mermaid for diagrams. Use ASCII when the destination cannot
-  render Mermaid.
-- `merman-cli` is installed. Validate each Mermaid diagram with
-  `merman-cli lint diagram.mmd` before you present it.
+  render Mermaid. Validate Mermaid diagrams with `mise exec -- merman-cli lint diagram.mmd`.
 - Use prose for simple answers and details a diagram cannot show.
-- End any turn that reports on long-running or delegated work with a short status: **Goal**, **Done**, **Next**, **Needs you** (or "nothing").
+- End any turn that reports on long-running or delegated work with a short status: **Goal**, **Done**, **Next**, **Needs You** (or "nothing").
 
 ## Software Consulting
 
@@ -59,7 +57,6 @@ before the corresponding work:
 - Commits, PRs, or worktrees: Git.
 - Shell scripts, GitHub, GitHub Actions, or mise: Tools.
 - Agile, XP, or consulting guidance: Consulting.
-- Migrations: Migration wizard.
 
 <!-- pstack:models:begin -->
 # pstack model configuration
