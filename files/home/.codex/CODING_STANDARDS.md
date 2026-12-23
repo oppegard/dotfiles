@@ -4,37 +4,14 @@
 
 ### Plan lifecycle
 
-1. Write each plan to a Markdown file before you present it.
-   Use the project's existing `docs/plans/` or `doc/plans/` directory.
-   If neither exists, create `docs/plans/`.
-   Name the file `YYYYMMDD-<kebab-case-topic>.md`.
-   Use the local date. Do not overwrite an existing file.
-2. Include the proposed changes, the reasons, and a task checklist.
-   Get approval before you implement it when the working agreements in
-   `AGENTS.md` / `CLAUDE.md` require a plan.
-3. Keep the plan file current until you publish the plan in a PR comment.
-   During this stage, the file is the source of truth.
-4. Put the complete plan and current checklist in a separate PR comment
-   titled `Plan: <Plan Title>`. Read the saved comment to confirm that
-   both are present. Add a link to this comment in the PR description.
-5. After this check, the comment is the source of truth for both the human
-   and the agent. Delete the plan file. If Git tracks the file, include its
-   deletion in the PR.
-6. Read the comment before you continue work. Edit that same comment when
-   the plan, decisions, or progress change. Update the main PR description
-   when the scope changes.
-
-If publication fails, keep the plan file current until you can verify the
-saved comment. If the file was deleted before publication, recover its
-latest contents from Git history.
-
-When asking permission only to write the plan, use:
-“Execute writing of plan to markdown at <path>?”
-That permission covers writing the document. It does not approve its contents.
-
-Save handoffs in the project's existing `docs/handoffs/` or `doc/handoffs/`.
-If neither exists, create `docs/handoffs/`. Use
-`YYYYMMDD-<kebab-case-topic>.md`, the local date, and preserve existing files.
+1. `docs/plans/README.md` is the index: one row per project with its state and a link to its plan file or PR comment. AGENTS.md itself holds no project state.
+2. Read your project's row before building. Build only from a plan that row links. If there is no approved plan, write one and stop for my approval.
+3. A plan holds: the goal, the end point, how to verify the change, the decisions a builder needs, tasks as checkboxes (each with its own check), and what is out of scope.
+4. Tick a task's checkbox only after its review is clean. The checkboxes are the ledger: a new session resumes from the plan alone.
+5. Once a PR is created (draft or otherwise):
+   1. Put the complete plan and current checklist in a separate PR comment titled `Plan: <Plan Title>`.
+   2. Read the saved comment to confirm that both are present. Add a link to this comment in the PR description.
+   3. The Plan comment in the PR is now the source of truth: replace the entry in `docs/plans/README.md` with a link to the PR comment, delete the local doc, and commit and push to the PR if necessary.
 
 ## Git
 
