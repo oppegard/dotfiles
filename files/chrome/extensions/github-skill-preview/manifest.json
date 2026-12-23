@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub SKILL.md Preview",
+  "version": "1.0.0",
+  "description": "Show SKILL.md below GitHub directory listings when there is no README.",
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*/*/tree/*", "https://github.com/*/*/blob/*"],
+      "js": ["preview.js"]
+    },
+    {
+      "matches": ["https://github.com/*/*"],
+      "exclude_globs": ["https://github.com/*/*/*"],
+      "js": ["preview.js"]
+    }
+  ]
+}
