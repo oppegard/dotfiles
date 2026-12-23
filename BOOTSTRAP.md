@@ -72,9 +72,8 @@ if the installed CLI behaves differently.
   Store, sign in, and make the SSH key items available.
 
   The Brewfile installs `1password-cli`, not the 1Password desktop application.
-  The managed SSH configuration later points at the 1Password SSH agent, and
-  the managed Git configuration uses the 1Password application for SSH commit
-  signing.
+  SSH uses the 1Password SSH agent for authentication. Git leaves commits
+  unsigned by default. Use `git commit -S` to sign a commit with 1Password.
 
   **Confidence: Lower confidence.** The repository paths were verified, but the
   current 1Password first-run UI was not exercised.
@@ -517,7 +516,7 @@ tools from Step 2 provide Git for the clone.
   - BetterDisplay synchronization and its login-item setting.
   - Clocker's App Store installation, requested calendars, and login item.
   - SoundSource's audio component and login item.
-  - 1Password's SSH agent and commit-signing prompts.
+  - 1Password's SSH agent and, if you use `git commit -S`, the signing prompt.
   - Rectangle Pro, LinearMouse, Ghostty, and other applications whose settings
     or permissions are machine-specific.
 
