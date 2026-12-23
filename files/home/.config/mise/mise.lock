@@ -129,47 +129,49 @@ url_api = "https://api.github.com/repos/cli/cli/releases/assets/862567001"
 provenance = "github-attestations"
 
 [[tools.git-lfs]]
-version = "3.8.0"
+version = "3.8.1"
 backend = "aqua:git-lfs/git-lfs"
-specifiers = ["3.8.0"]
+specifiers = ["3"]
 
 [tools.git-lfs."platforms.linux-arm64"]
-checksum = "sha256:ac9c8efac980bb0505ead384d087e2acb6486fd8498691a2165fa174ec6118c2"
+checksum = "sha256:67895dd77b63329796bc5efdd47b57f218e1f7b98717ebaf936a8238dbcaec0f"
 checksum_source = "mise-versions"
-url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.0/git-lfs-linux-arm64-v3.8.0.tar.gz"
-url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/532993825"
+url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-linux-arm64-v3.8.1.tar.gz"
+url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/666388648"
 
 [tools.git-lfs."platforms.linux-x64"]
-checksum = "sha256:e455e00f15d9b95661b8d53498ffb0c3367962cf1ec73c31ab7369516cd6ab8d"
-url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.0/git-lfs-linux-amd64-v3.8.0.tar.gz"
-url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/532993734"
+checksum = "sha256:e72cf723a4a660438862282e8aecf3885fc8123e88bfcad534cf6b941a354b75"
+checksum_source = "mise-versions"
+url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-linux-amd64-v3.8.1.tar.gz"
+url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/666388433"
 
 [tools.git-lfs."platforms.macos-arm64"]
-checksum = "sha256:caff76a7d070d8160c89bc39b6e85d98f24135b6fed038a3b4de2590d25102d8"
-url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.0/git-lfs-darwin-arm64-v3.8.0.zip"
-url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/532993595"
+checksum = "sha256:0ba10e897e0496412cd86eacaed4ed554c97ddc29bc5c709d28faa5eaaa2222c"
+checksum_source = "mise-versions"
+url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwin-arm64-v3.8.1.zip"
+url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/666388058"
 
 [[tools."github:Latias94/merman"]]
-version = "0.9.4"
+version = "0.12.5"
 backend = "github:Latias94/merman"
-specifiers = ["0.9"]
+specifiers = ["0"]
 
 [tools."github:Latias94/merman"."platforms.linux-arm64"]
-checksum = "sha256:5cf519213bd7840b0a07e562ce441702e0e3001ee5ef691270bb21a5ed07808c"
-url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aarch64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132143"
+checksum = "sha256:b8fd28ab071d9e9f1a104979ff7f023c0aeab0bed8cc06b6ad1bf0c7ccd9f3e4"
+url = "https://github.com/Latias94/merman/releases/download/v0.12.5/merman-cli-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/890823892"
 provenance = "github-attestations"
 
 [tools."github:Latias94/merman"."platforms.linux-x64"]
-checksum = "sha256:663b49177f0d7f6f07944b72cdb13660917a692e354402d6aa685c08cf2d1c4c"
-url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132180"
+checksum = "sha256:83aa4532d3e98350425d8b845ab89dda814dd81550cc7413d18242f8321d8b6c"
+url = "https://github.com/Latias94/merman/releases/download/v0.12.5/merman-cli-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/890823953"
 provenance = "github-attestations"
 
 [tools."github:Latias94/merman"."platforms.macos-arm64"]
-checksum = "sha256:adea6418737b2739c6fc1b13ab1cc9b46f0a5a8c1be186f00086a3b4aa9ae916"
-url = "https://github.com/Latias94/merman/releases/download/v0.9.4/merman-cli-aarch64-apple-darwin.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/743132112"
+checksum = "sha256:f444e4981c4997f41d5296bcd048bfd5899aafd53aa9830832230544949f857e"
+url = "https://github.com/Latias94/merman/releases/download/v0.12.5/merman-cli-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/890823717"
 provenance = "github-attestations"
 
 [[tools."github:UsefulSoftwareCo/executor"]]
@@ -235,7 +237,7 @@ url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/812
 [[tools.go]]
 version = "1.27.5"
 backend = "core:go"
-specifiers = ["1.27"]
+specifiers = ["latest"]
 
 [tools.go."platforms.linux-arm64"]
 checksum = "sha256:6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb"

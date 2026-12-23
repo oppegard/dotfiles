@@ -143,8 +143,8 @@ gh = {
   version = "2",
   postinstall = '"$HOME/.dotfiles/bin/check-gh-credential-helper"'
 }
-git-lfs = "3.8.0"
-go = "1.27"
+git-lfs = "3"
+go = "latest"
 gum = "2"
 hk = { version = "latest", postinstall = "hk install --global --mise" }
 lazydocker = "latest"
@@ -154,7 +154,7 @@ ripgrep = "latest"
 ruby = "4"
 shellcheck = "latest"
 
-"github:Latias94/merman" = "0.9"
+"github:Latias94/merman" = "0"
 "github:UsefulSoftwareCo/executor" = { version = "2", version_prefix = "executor@", prerelease = true }
 "aqua:hashicorp/terraform" = "1.16"
 "aqua:terraform-linters/tflint" = "latest"
