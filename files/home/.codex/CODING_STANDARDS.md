@@ -24,6 +24,25 @@ Plan lifecycle in Change workflow.
 You may create worktrees under `~/src/worktrees/<repo>/YYYYMMDD-<topic>`.
 Report the exact path when creating one.
 
+## Code review and nit
+
+Use nit MCP alongside pstack. If nit is unavailable, say so and continue
+with the usual workflow.
+
+- For PR reviews, use `nit-review-pr` even in `poteto-mode`. Apply relevant
+  pstack principles and review skills.
+- For impact analysis or shared contract changes, use `nit-what-breaks`.
+- For failed PR checks, use `nit-ci-to-diff`.
+- For dependency behavior, use `nit-library-source`.
+- For PR descriptions, use `nit-pr-body` and follow the repository's
+  template and writing conventions.
+
+Confirm the repository, worktree and revision before reviewing code.
+Prefer nit for code navigation. Use Git, local files and tests to verify
+findings or fill gaps in nit's coverage.
+
+Verify each finding independently. Report each issue once, most severe first.
+
 ## Tools
 
 Use these tools when available:

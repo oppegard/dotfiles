@@ -9,6 +9,7 @@
   API access only if Executor is unavailable or cannot complete the task.
 - Keep infrastructure tools and APIs read-only. Never mutate or destroy
   infrastructure. Respect API rate limits.
+- Keep reviews read-only unless I authorize a specific action.
 - Merge a PR only with my approval. Include the PR number in the final
   merge commit title, e.g. `feat(topic): descriptive (#7)`. Preserve the
   `(#<PR number>)` suffix when a skill or tool supplies or rewrites the title.
@@ -50,11 +51,14 @@ as a resource.
 
 ## Task references
 
-Read the relevant sections of [CODING_STANDARDS.md](CODING_STANDARDS.md)
-before the corresponding work:
+Before starting work, read the relevant sections of
+[CODING_STANDARDS.md](CODING_STANDARDS.md) beside this global instructions file.
 
 - Significant changes or handoffs: Change workflow.
 - Commits, PRs, or worktrees: Git.
+- For code reviews including `poteto-mode`, impact analysis, shared contract
+  changes, failed PR checks, dependency investigations or PR descriptions,
+  read [Code review and nit](CODING_STANDARDS.md#code-review-and-nit).
 - Shell scripts, GitHub, GitHub Actions, or mise: Tools.
 - Agile, XP, or consulting guidance: Consulting.
 
