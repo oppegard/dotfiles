@@ -361,14 +361,15 @@ def command_snapshot(argv)
     source "https://rubygems.org"
     gem "toml-rb", "= 6.0.0", require: "toml-rb"
   end
-  document = TomlRB.load_file(options[:lock])
-  abort "unsupported lockfile format" unless document["lockfile_version"] == 5
+  tools = TomlRB.load_file(options[:lock])["tools"]
+  abort "invalid lockfile tools table" unless tools.is_a?(Hash)
 
-  tools = document.fetch("tools")
   tools.each do |name, bindings|
     abort "invalid bindings for #{name}" unless bindings.is_a?(Array) && !bindings.empty?
 
     bindings.each do |binding|
+      abort "invalid binding for #{name}" unless binding.is_a?(Hash)
+
       %w[version backend].each do |field|
         value = binding[field]
         abort "invalid #{field} for #{name}" unless value.is_a?(String) && !value.empty? && !value.match?(/[\n\r]/)
