@@ -160,3 +160,4 @@ shellcheck = "latest"
 "aqua:terraform-linters/tflint" = "latest"
 "github:noirbizarre/git-wipe" = "latest"
 "github:mattt/mdexclude" = { version = "latest", os = ["macos"] }
+"github:sidwebworks/nit" = "1"

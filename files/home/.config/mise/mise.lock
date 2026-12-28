@@ -234,6 +234,29 @@ checksum_source = "mise-versions"
 url = "https://github.com/noirbizarre/git-wipe/releases/download/0.9.0/git-wipe_0.9.0_darwin-arm64.tar.gz"
 url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/812181902"
 
+[[tools."github:sidwebworks/nit"]]
+version = "1.22.0"
+backend = "github:sidwebworks/nit"
+specifiers = ["1"]
+
+[tools."github:sidwebworks/nit"."platforms.linux-arm64"]
+checksum = "sha256:d21362869cc2a8f6c059f187b20b200bbb2b6955a4253f2911da863d07b2203d"
+url = "https://github.com/sidwebworks/nit/releases/download/v1.22.0/nit-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/sidwebworks/nit/releases/assets/959886224"
+provenance = "github-attestations"
+
+[tools."github:sidwebworks/nit"."platforms.linux-x64"]
+checksum = "sha256:5be5cbbe5f431cd3ef61ca2eb838aede56a2fc3552a5ee392a3dc68e83d18ce0"
+url = "https://github.com/sidwebworks/nit/releases/download/v1.22.0/nit-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/sidwebworks/nit/releases/assets/959886448"
+provenance = "github-attestations"
+
+[tools."github:sidwebworks/nit"."platforms.macos-arm64"]
+checksum = "sha256:2872cda848b22d79a3319c8b055821f2a9c9e686dfc1af8f660afa16e7d60199"
+url = "https://github.com/sidwebworks/nit/releases/download/v1.22.0/nit-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/sidwebworks/nit/releases/assets/959886225"
+provenance = "github-attestations"
+
 [[tools.go]]
 version = "1.27.5"
 backend = "core:go"
