@@ -328,6 +328,57 @@ func TestMiseToolUpdate(t *testing.T) {
 		}
 		requireText(t, output, "chore(mise): update tools", "No tool changes.")
 	})
+	const skill = `[[skills.nit-review-pr]]
+source = "github:sidwebworks/nit"
+path = "crates/nit-ai/src/skills/nit-review-pr"
+ref = "v1.22.0"
+commit = "abc"
+checksum = "original"
+`
+	t.Run("nit-bump-preserves-skills", func(t *testing.T) {
+		f := newToolUpdateFixture(t, ruby, gems)
+		path := filepath.Join(f.repo, "files/home/.config/mise/mise.lock")
+		const nit = "github:sidwebworks/nit"
+		before := skill + toolLock(nit, "1.22.0", nit, "1")
+		after := skill + toolLock(nit, "1.23.0", nit, "1")
+		change := toolChanges("@MAIN_LOCK@", nit, nit, []string{"1.22.0"}, []string{"1.23.0"})
+		f.states(t, "global", before, before, after, change, change)
+		output, err := f.run(t)
+		if err != nil || readPolicyLog(t, path) != after || strings.Contains(output, "nit-review-pr") {
+			t.Fatalf("nit update: %v\n%s", err, output)
+		}
+		requireText(t, output, "1.23.0")
+		f.states(t, "global", after, after, after, "[]", "[]")
+		output, err = f.run(t)
+		if err != nil || readPolicyLog(t, path) != after {
+			t.Fatalf("repeat: %v\n%s", err, output)
+		}
+		requireText(t, output, "No tool changes.")
+	})
+	for _, tc := range []struct{ name, scope, before, migration, final string }{
+		{"added", "project", "", skill, skill},
+		{"removed", "global", skill, "", ""},
+		{"changed", "global", skill, skill, strings.Replace(skill, "original", "changed", 1)},
+		{"new-field", "project", skill, skill, skill + "extra = true\n"},
+	} {
+		t.Run("skill-drift/"+tc.name, func(t *testing.T) {
+			f := newToolUpdateFixture(t, ruby, gems)
+			f.states(t, tc.scope, old+tc.before, migrated+tc.migration, adopted+tc.final, aged, fresh)
+			project := filepath.Join(f.repo, "mise.lock")
+			global := filepath.Join(f.repo, "files/home/.config/mise/mise.lock")
+			initial := map[string]string{project: readPolicyLog(t, project), global: readPolicyLog(t, global)}
+			output, err := f.run(t)
+			if err == nil {
+				t.Fatal("published unexpected skill changes")
+			}
+			requireText(t, output, "locked skills changed")
+			for path, want := range initial {
+				if readPolicyLog(t, path) != want {
+					t.Fatalf("published %s despite skill changes", path)
+				}
+			}
+		})
+	}
 	t.Run("version-only", func(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", migrated, migrated, adopted, aged, fresh)
@@ -655,6 +706,7 @@ func TestMiseToolUpdate(t *testing.T) {
 			t.Fatal("backend migration lost real lock records")
 		}
 		requireText(t, project, "[[tools.go]]", "platforms.linux-x64", "platforms.macos-arm64")
+		requireText(t, global, "[[skills.nit-review-pr]]")
 	})
 }
 
@@ -676,7 +728,7 @@ func TestMiseToolVersionPolicy(t *testing.T) {
  {"lockfile":"@MAIN_LOCK@","name":"go","backend":"core:go","old_versions":["1.27.1"],"new_versions":[]}
  ]`
 	fresh := `[{"lockfile":"@MAIN_LOCK@","name":"bun","backend":"core:bun","old_versions":["v1.4.3"],"new_versions":["v1.4.5"]},{"lockfile":"@MAIN_LOCK@","name":"hk","backend":"github:jdx/hk","old_versions":["2.7.0"],"new_versions":["2.8.1"]}]`
-	snapshot := `{"bun":[{"version":"v1.4.3"}],"ruby":[{"version":"3.4.1"}],"shellcheck":[{"version":"0.10.0"}],"rumdl":[{"version":"0.3.0"}],"ref":[{"version":"main"}],"go":[{"version":"1.27.1"}]}`
+	snapshot := `{"tools":{"bun":[{"version":"v1.4.3"}],"ruby":[{"version":"3.4.1"}],"shellcheck":[{"version":"0.10.0"}],"rumdl":[{"version":"0.3.0"}],"ref":[{"version":"main"}],"go":[{"version":"1.27.1"}]}}`
 	for name, contents := range map[string]string{"aged.json": aged, "fresh.json": fresh, "snapshot.json": snapshot} {
 		writePolicyFixture(t, filepath.Join(temp, name), strings.ReplaceAll(contents, "@MAIN_LOCK@", filepath.Join(temp, "mise.lock")))
 	}

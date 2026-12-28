@@ -313,7 +313,7 @@ def command_plan(argv)
     options[:scope],
     read_changes(options[:aged], options[:lock]),
     read_changes(options[:fresh], options[:lock]),
-    JSON.parse(File.read(options[:snapshot]))
+    read_snapshot(options[:snapshot]).fetch("tools")
   )
   File.write(options[:out], JSON.generate(plan))
   plan["rows"].each do |row|
@@ -361,7 +361,8 @@ def command_snapshot(argv)
     source "https://rubygems.org"
     gem "toml-rb", "= 6.0.0", require: "toml-rb"
   end
-  tools = TomlRB.load_file(options[:lock])["tools"]
+  document = TomlRB.load_file(options[:lock])
+  tools = document["tools"]
   abort "invalid lockfile tools table" unless tools.is_a?(Hash)
 
   tools.each do |name, bindings|
@@ -379,7 +380,15 @@ def command_snapshot(argv)
     end
     abort "invalid tool name" if name.empty? || name.match?(/[\n\r]/)
   end
-  File.write(options[:out], JSON.generate(tools))
+  File.write(options[:out], JSON.generate({ "tools" => tools, "skills" => document.fetch("skills", {}) }))
+end
+
+def tool_snapshots(*paths)
+  snapshots = paths.map { |path| read_snapshot(path) }
+  skills = snapshots.first.fetch("skills")
+  abort "locked skills changed during tool update" unless snapshots.all? { |snapshot| snapshot.fetch("skills") == skills }
+
+  snapshots.map { |snapshot| snapshot.fetch("tools") }
 end
 
 def match_bindings(name, before, after)
@@ -407,8 +416,7 @@ end
 
 def command_verify_migration(argv)
   options = command_options(argv, %i[before after])
-  before = read_snapshot(options[:before])
-  after = read_snapshot(options[:after])
+  before, after = tool_snapshots(options[:before], options[:after])
   same_tools(before, after)
   before.each do |name, bindings|
     match_bindings(name, bindings, after.fetch(name)).each do |old, new|
@@ -423,7 +431,7 @@ end
 
 def command_reconcile(argv)
   options = command_options(argv, %i[scope before migrated after plan fresh lock out])
-  before, migrated, after = %i[before migrated after].map { |key| read_snapshot(options[key]) }
+  before, migrated, after = tool_snapshots(options[:before], options[:migrated], options[:after])
   same_tools(before, migrated)
   same_tools(migrated, after)
   selections = read_snapshot(options[:plan]).fetch("rows").to_h { |row| [row.fetch("name"), row] }

@@ -101,6 +101,7 @@ mise_bootstrap() {
 	# but it drops the download URLs. The global config may use that symlink.
 	mise -C "$DOTFILES_ROOT/files/home/.config/mise" bootstrap --locked --skip tools
 	mise bootstrap --only tools --locked
+	mise -C "$HOME" skills sync --global --locked
 }
 main() {
 	if [ "$#" -ne 0 ]; then

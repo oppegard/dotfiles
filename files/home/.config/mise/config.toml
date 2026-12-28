@@ -161,3 +161,29 @@ shellcheck = "latest"
 "github:noirbizarre/git-wipe" = "latest"
 "github:mattt/mdexclude" = { version = "latest", os = ["macos"] }
 "github:sidwebworks/nit" = "1"
+
+
+[skills.nit-ci-to-diff]
+source = "github:sidwebworks/nit"
+path = "crates/nit-ai/src/skills/nit-ci-to-diff"
+ref = "v1.22.0"
+
+[skills.nit-library-source]
+source = "github:sidwebworks/nit"
+path = "crates/nit-ai/src/skills/nit-library-source"
+ref = "v1.22.0"
+
+[skills.nit-pr-body]
+source = "github:sidwebworks/nit"
+path = "crates/nit-ai/src/skills/nit-pr-body"
+ref = "v1.22.0"
+
+[skills.nit-review-pr]
+source = "github:sidwebworks/nit"
+path = "crates/nit-ai/src/skills/nit-review-pr"
+ref = "v1.22.0"
+
+[skills.nit-what-breaks]
+source = "github:sidwebworks/nit"
+path = "crates/nit-ai/src/skills/nit-what-breaks"
+ref = "v1.22.0"

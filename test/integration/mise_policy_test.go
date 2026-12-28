@@ -63,7 +63,7 @@ fi
 			for _, want := range []string{
 				"mise install --locked gum\n",
 				"mise -C bootstrap --locked --skip tools --prune-dotfiles\n",
-				"mise bootstrap --only tools --locked\n",
+				"mise bootstrap --only tools --locked\nmise -C skills sync --global --locked\n",
 				"mise -C bootstrap packages upgrade --yes\n",
 				"mise -C prune --tools --yes\n",
 			} {

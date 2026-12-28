@@ -79,6 +79,7 @@ chmod 700 "$HOME/.ssh"
 gum_print "👨‍🍳 👨‍🍳 👨‍🍳  MISE BOOTSTRAP  👨‍🍳 👨‍🍳 👨‍🍳"
 mise -C "$MISE_CONFIG_DIR" bootstrap --locked --skip tools --prune-dotfiles
 mise bootstrap --only tools --locked
+mise -C "$HOME" skills sync --global --locked
 mise -C "$MISE_CONFIG_DIR" bootstrap packages upgrade --yes
 
 gum_print "🧹 🧹 🧹  MISE PRUNE  🧹 🧹 🧹"

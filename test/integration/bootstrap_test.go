@@ -148,6 +148,21 @@ func TestDotfBootstrapTwice(t *testing.T) {
 				t.Fatalf("dotf run %d changed global lock file %s", run, path)
 			}
 		}
+		for _, file := range []string{
+			"nit-ci-to-diff/SKILL.md", "nit-ci-to-diff/examples.md",
+			"nit-library-source/SKILL.md", "nit-pr-body/SKILL.md",
+			"nit-review-pr/SKILL.md", "nit-review-pr/structure.md",
+			"nit-what-breaks/SKILL.md", "nit-what-breaks/examples.md",
+			"executor/SKILL.md",
+		} {
+			for _, agent := range []string{".agents", ".claude"} {
+				path := filepath.Join(home, agent, "skills", file)
+				data, err := os.ReadFile(path)
+				if err != nil || len(bytes.TrimSpace(data)) == 0 {
+					t.Fatalf("dotf run %d left %s unreadable or empty: %v", run, path, err)
+				}
+			}
+		}
 		if runtime.GOOS == "darwin" {
 			t.Run(fmt.Sprintf("git_completion_after_run_%d", run), func(t *testing.T) {
 				for _, name := range []string{".bash_profile", ".bashrc", ".inputrc", ".config/shell/inits.sh"} {
