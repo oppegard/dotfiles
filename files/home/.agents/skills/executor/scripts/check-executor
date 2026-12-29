@@ -1,15 +1,17 @@
 #!/usr/bin/python3 -I
 """Claude Code UserPromptSubmit hook: allow a prompt only if Claude's login reaches Executor's tools.
 
-Claude owns the login. This script never refreshes, stores or prints a token.
+Claude owns the login and refresh. This script never stores or prints a token.
 """
 
+import fcntl
 import getpass
 import hashlib
 import http.client
 import json
 import os
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -106,8 +108,10 @@ def token_accepted(token):
         response = connection.getresponse()
         body = response.read()
         if response.status != expected_status:
-            if response.status in (401, 403):
+            if response.status == 401:
                 raise Rejected
+            if response.status == 403:
+                raise Stop(SIGN_IN, "Executor rejected Claude's login.")
             outcome = START_SERVER if response.status >= 500 else CHECK_CONFIG
             raise Stop(outcome, f"Executor answered {message['method']} with HTTP {response.status}.")
         return response, body
@@ -165,19 +169,87 @@ def token_accepted(token):
         connection.close()
 
 
+def native_claude():
+    home = os.path.realpath(os.path.expanduser("~"))
+    # Do not resolve `claude` through a project's PATH or mise shims.
+    for path, root in (
+        (os.path.join(home, ".local/bin/claude"), os.path.join(home, ".local")),
+        ("/opt/homebrew/bin/claude", "/opt/homebrew"),
+        ("/usr/local/bin/claude", "/usr/local"),
+    ):
+        resolved = os.path.realpath(path)
+        if os.path.commonpath((resolved, root)) == root and os.path.isfile(resolved) and os.access(resolved, os.X_OK):
+            return resolved
+    raise Stop(SIGN_IN, "Claude's native CLI was not found in a trusted installation directory.")
+
+
+def request_native_refresh(rejected):
+    config_dir = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+    os.makedirs(config_dir, mode=0o700, exist_ok=True)
+    directory = os.open(config_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(directory)
+        if info.st_uid != os.getuid() or info.st_mode & 0o022:
+            raise Stop(CHECK_CONFIG, "Claude's configuration directory is not private to its owner.")
+        name = ".executor-refresh.lock"
+        flags = os.O_RDWR | os.O_NOFOLLOW
+        try:
+            lock = os.open(name, flags | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
+        except FileExistsError:
+            lock = os.open(name, flags, dir_fd=directory)
+    finally:
+        os.close(directory)
+    try:
+        info = os.fstat(lock)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or info.st_nlink != 1:
+            raise Stop(CHECK_CONFIG, "Claude's Executor refresh lock is not a private regular file.")
+        while True:
+            # Another prompt or Claude itself may have refreshed while we waited.
+            login = read_login()
+            if login["accessToken"] != rejected or not login.get("refreshToken"):
+                return
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                time.sleep(0.05)
+        login = read_login()
+        if login["accessToken"] != rejected or not login.get("refreshToken"):
+            return
+        environment = os.environ.copy()
+        environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        # The child keeps the lock if this hook times out. Never unlock it here:
+        # closing our descriptor lets Claude finish rotating the login safely.
+        return subprocess.Popen(
+            [native_claude(), "--setting-sources", "user", "mcp", "get", "executor"],
+            cwd=os.path.expanduser("~"),
+            env=environment,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+            pass_fds=(lock,),
+        )
+    finally:
+        os.close(lock)
+
+
 def check():
     require_configured_url()
     rejected = None
     try:
-        while True:
-            login = read_login()
-            if login["accessToken"] != rejected:
-                if token_accepted(login["accessToken"]):
-                    return
-                rejected = login["accessToken"]
-            if not login.get("refreshToken"):
-                raise Stop(SIGN_IN, "Executor rejected Claude's login.")
-            time.sleep(0.2)  # Claude may be storing a refreshed token now.
+        login = read_login()
+        if token_accepted(login["accessToken"]):
+            return
+        rejected = login["accessToken"]
+        if login.get("refreshToken"):
+            child = request_native_refresh(rejected)
+            if child is not None:
+                child.wait()  # The deadline interrupts the wait without killing Claude.
+            token = read_login()["accessToken"]
+            if token != rejected and token_accepted(token):
+                return
+        raise Stop(SIGN_IN, "Executor rejected Claude's login.")
     except Deadline:
         if rejected:
             raise Stop(SIGN_IN, "Executor rejected Claude's login, and Claude did not refresh it in time.") from None
