@@ -91,7 +91,7 @@ update_scope() {
   "$ruby" "$planner" verify-migration --before "$TEMP_DIR/$scope-before.json" --after "$migrated"
   mise_scope "$config_dir" "$global_flag" "$release_age" lock --bump --dry-run --json >"$aged"
   mise_scope "$config_dir" "$global_flag" "$release_age" lock --bump --dry-run --json --minimum-release-age 0s >"$fresh"
-  "$ruby" "$planner" plan --scope "$scope" --lock "$lock" --aged "$aged" --fresh "$fresh" --snapshot "$migrated" --out "$plan" >"$writes"
+  "$ruby" "$planner" plan --lock "$lock" --aged "$aged" --snapshot "$migrated" --out "$plan" >"$writes"
   while IFS= read -r tool; do
     [[ -n "$tool" ]] || continue
     mise_scope "$config_dir" "$global_flag" "$release_age" lock --bump --json -- "$tool"

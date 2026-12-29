@@ -82,11 +82,7 @@ def index_changes(changes)
     versions = change.fetch("new_versions")
     next if old.empty? || versions.empty?
 
-    indexed[change["name"]] = {
-      "backend" => change["backend"],
-      "old" => old,
-      "new" => versions,
-    }
+    indexed[change["name"]] = { "old" => old, "new" => versions }
   end
   indexed
 end
@@ -106,33 +102,13 @@ def candidate_versions(name, bindings, change)
   end
 end
 
-def plan_scope(scope, aged, fresh, snapshot)
-  aged_by_name = index_changes(aged)
-  fresh_by_name = index_changes(fresh)
-  rows = []
-  aged_by_name.each do |name, aged_change|
-    fresh_change = fresh_by_name[name]
+def plan_scope(aged, snapshot)
+  index_changes(aged).each_with_object({}) do |(name, change), adopted|
     bindings = snapshot.fetch(name) { abort "unknown planned tool #{name}" }
     old = bindings.map { |binding| binding.fetch("version") }
-    aged_new = candidate_versions(name, bindings, aged_change)
-    next unless list_is_forward(old, aged_new) == true
-
-    fresh_new = candidate_versions(name, bindings, fresh_change) if fresh_change
-    pending = []
-    if fresh_new && list_is_forward(aged_new, fresh_new) == true
-      pending = fresh_new
-    end
-    rows << {
-      "scope" => scope,
-      "name" => name,
-      "backend" => aged_change["backend"],
-      "old" => old,
-      "adopted" => aged_new,
-      "pending" => pending,
-      "update" => update_kind(old, aged_new),
-    }
+    new = candidate_versions(name, bindings, change)
+    adopted[name] = new if list_is_forward(old, new) == true
   end
-  { "scope" => scope, "rows" => rows }
 end
 
 def github_repo(backend)
@@ -308,17 +284,10 @@ def require_option(options, key)
 end
 
 def command_plan(argv)
-  options = command_options(argv, %i[scope aged fresh snapshot lock out])
-  plan = plan_scope(
-    options[:scope],
-    read_changes(options[:aged], options[:lock]),
-    read_changes(options[:fresh], options[:lock]),
-    read_snapshot(options[:snapshot]).fetch("tools")
-  )
+  options = command_options(argv, %i[aged snapshot lock out])
+  plan = plan_scope(read_changes(options[:aged], options[:lock]), read_snapshot(options[:snapshot]).fetch("tools"))
   File.write(options[:out], JSON.generate(plan))
-  plan["rows"].each do |row|
-    puts row["name"]
-  end
+  puts plan.keys
 end
 
 def command_render(argv)
@@ -434,7 +403,7 @@ def command_reconcile(argv)
   before, migrated, after = tool_snapshots(options[:before], options[:migrated], options[:after])
   same_tools(before, migrated)
   same_tools(migrated, after)
-  selections = read_snapshot(options[:plan]).fetch("rows").to_h { |row| [row.fetch("name"), row] }
+  selections = read_snapshot(options[:plan])
   fresh = index_changes(read_changes(options[:fresh], options[:lock]))
   rows = []
   before.each do |name, original|
@@ -442,9 +411,8 @@ def command_reconcile(argv)
     final_pairs = match_bindings(name, migrated.fetch(name), after.fetch(name))
     finals = final_pairs.to_h { |left, right| [left, right] }
     final = migration_pairs.map { |_, middle| finals.fetch(middle) }
-    selection = selections[name]
     middle_bindings = migrated.fetch(name)
-    selected = selection ? selection.fetch("adopted") : middle_bindings.map { |binding| binding.fetch("version") }
+    selected = selections.fetch(name) { middle_bindings.map { |binding| binding.fetch("version") } }
     by_binding = middle_bindings.zip(selected).to_h
     expected = migration_pairs.map { |_, middle| by_binding.fetch(middle) }
     abort "unexpected final version for #{name}" unless final.map { |binding| binding.fetch("version") } == expected
