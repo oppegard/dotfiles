@@ -1,11 +1,12 @@
 #!/bin/bash
 # Print a systemMessage when Executor is down or Claude Code cached it as needing sign-in.
+# Codex passes "codex": Claude's sign-in cache says nothing about Codex's tokens.
 host=${EXECUTOR_HOST:-http://localhost:4400}
 cache=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/mcp-needs-auth-cache.json
 
 if ! /usr/bin/curl -fsS -o /dev/null --max-time 0.5 "$host/health" 2>/dev/null; then
 	msg="Executor is not answering at $host/health. Start it with: mise -C ~/.dotfiles run executor:run"
-elif /usr/bin/grep -q '"executor":' "$cache" 2>/dev/null; then
+elif [[ ${1-} != codex ]] && /usr/bin/grep -q '"executor":' "$cache" 2>/dev/null; then
 	msg="Executor needs sign-in. Run /mcp, select executor, and choose Authenticate."
 else
 	exit 0
