@@ -3,9 +3,11 @@
 import json
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
+import time
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,7 +33,10 @@ class Fixture(BaseHTTPRequestHandler):
 
         method = message["method"]
         self.server.calls.append(method)
-        if self.headers.get("Authorization") != "Bearer fixture" or method == self.server.deny:
+        if self.server.deny == "stall":
+            time.sleep(7)
+            return
+        if self.headers.get("Authorization") != self.server.expected_auth or method == self.server.deny:
             self.send_error(401)
             return
         if method == "notifications/initialized":
@@ -54,11 +59,35 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def environment(home, token="fixture"):
+    return dict(HOME=str(home), CODEX_HOME=str(home / ".codex"), PATH=os.environ["PATH"],
+                OPENAI_API_KEY="fixture", TEST_EXECUTOR_TOKEN=token)
+
+
+@contextmanager
+def daemon(home):
+    socket = home / ".codex/app-server-control/app-server-control.sock"
+    socket.parent.mkdir()
+    with subprocess.Popen(["codex", "app-server", "--listen", f"unix://{socket}"], cwd=home,
+                          env=environment(home, "daemon"), stderr=subprocess.DEVNULL) as proc:
+        try:
+            for _ in range(100):
+                if socket.is_socket():
+                    break
+                time.sleep(0.05)
+            assert socket.is_socket(), "no Codex control socket"
+            yield
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+
 @contextmanager
 def app_server(home):
-    env = dict(HOME=str(home), CODEX_HOME=str(home / ".codex"), PATH=os.environ["PATH"],
-               OPENAI_API_KEY="fixture", TEST_EXECUTOR_TOKEN="fixture")
-    with subprocess.Popen(["codex", "app-server"], cwd=home, env=env, text=True,
+    with subprocess.Popen(["codex", "app-server"], cwd=home, env=environment(home), text=True,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
         def rpc(method, **params):
             request = {"method": method, "params": params}
@@ -114,8 +143,6 @@ request_max_retries=0
 stream_max_retries=0
 """)
     hooks = json.loads((SOURCE / ".codex/hooks.json").read_text())["hooks"]
-    if "UserPromptSubmit" not in hooks:
-        return
     (cfg / "hooks.json").write_text(json.dumps({"hooks": {"UserPromptSubmit": hooks["UserPromptSubmit"]}}))
     hook = Path(".agents/skills/executor/scripts/check-codex.mjs")
     (home / hook).parent.mkdir(parents=True)
@@ -131,28 +158,48 @@ stream_max_retries=0
 
 
 def test_loaded_resume():
-    with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
+    # Keep the socket path below the Unix domain socket length limit.
+    with tempfile.TemporaryDirectory(dir="/tmp") as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
         home = Path(tmp).resolve()
         server.calls, server.models, server.deny = [], 0, None
+        server.expected_auth = "Bearer fixture"
         threading.Thread(target=server.serve_forever, daemon=True).start()
         install(home, f"http://127.0.0.1:{server.server_port}")
         with app_server(home) as (rpc, turn):
             thread = rpc("thread/start", cwd=str(home), ephemeral=False)["thread"]["id"]
             turn(thread, "first prompt")
             assert server.models == 1, server.calls
-            for method in ["initialize", "tools/list"]:
+
+            def rejected_resume(method):
+                before = server.models
                 server.calls.clear()
                 server.deny = method
                 rpc("thread/resume", threadId=thread, excludeTurns=True, cwd=str(home),
                     model="fixture", config={"features.mcp_tool_list_changed": True})
                 turn(thread, "blocked prompt")
-                assert server.models == 1, f"model received a denied prompt after {server.calls}"
-                assert method in server.calls, server.calls
-            server.deny = None
-            turn(thread, "recovered prompt")
-            assert server.models == 2, server.calls
+                assert server.models == before, f"model received a denied prompt after {server.calls}"
+                assert ("initialize" if method == "stall" else method) in server.calls, server.calls
+
+            rejected_resume("initialize")
+            with daemon(home):
+                # Only the daemon can supply this token. Falling back to
+                # another stdio process would fail the healthy turn.
+                server.expected_auth = "Bearer daemon"
+                server.deny = None
+                turn(thread, "recovered prompt")
+                assert server.models == 2, server.calls
+                rejected_resume("tools/list")
+                rejected_resume("stall")
+                server.deny = None
+                turn(thread, "recovered again")
+                assert server.models == 3, server.calls
+                # A hook that cannot start must also fail closed.
+                (home / ".local/share/mise/installs/bun/1/bin/bun").unlink()
+                turn(thread, "missing runtime")
+                assert server.models == 3, "missing Bun allowed a prompt"
         server.shutdown()
 
 
 if __name__ == "__main__":
+    signal.alarm(60)
     test_loaded_resume()

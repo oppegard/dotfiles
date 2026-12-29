@@ -10,6 +10,18 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'cd \"$HOME\" && exec \"$HOME/.local/share/mise/installs/bun/1/bin/bun\" --no-env-file \"$HOME/.agents/skills/executor/scripts/check-codex.mjs\"'",
+            "timeout": 5,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }
