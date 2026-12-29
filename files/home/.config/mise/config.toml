@@ -187,3 +187,8 @@ ref = "v1.22.0"
 source = "github:sidwebworks/nit"
 path = "crates/nit-ai/src/skills/nit-what-breaks"
 ref = "v1.22.0"
+
+[skills.writing-for-agents]
+source = "github:mattpocock/skills"
+path = "skills/productivity/writing-for-agents"
+ref = "main"
