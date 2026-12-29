@@ -1,14 +1,188 @@
-#!/bin/bash
-# Print a systemMessage when Executor is down or Claude Code cached it as needing sign-in.
-# Codex passes "codex": Claude's sign-in cache says nothing about Codex's tokens.
-host=${EXECUTOR_HOST:-http://localhost:4400}
-cache=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/mcp-needs-auth-cache.json
+#!/usr/bin/python3 -I
+"""Claude Code UserPromptSubmit hook: allow a prompt only if Claude's login reaches Executor's tools.
 
-if ! /usr/bin/curl -fsS -o /dev/null --max-time 0.5 "$host/health" 2>/dev/null; then
-	msg="Executor is not answering at $host/health. Start it with: mise -C ~/.dotfiles run executor:run"
-elif [[ ${1-} != codex ]] && /usr/bin/grep -q '"executor":' "$cache" 2>/dev/null; then
-	msg="Executor needs sign-in. Run /mcp, select executor, and choose Authenticate."
-else
-	exit 0
-fi
-printf '{"systemMessage":"%s"}\n' "$msg"
+Claude owns the login. This script never refreshes, stores or prints a token.
+"""
+
+import enum
+import getpass
+import hashlib
+import http.client
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+URL = "http://localhost:4400/mcp"
+SECURITY = "/usr/bin/security"
+DEADLINE = 4  # Seconds. The hook timeout is 5, so there is time left to report the cause.
+
+
+class Outcome(enum.Enum):
+    """The value is the recovery instruction. Every outcome except SUCCESS blocks the prompt."""
+
+    SUCCESS = ""
+    AUTH = "Run `claude` in a terminal, open /mcp, select executor and authenticate."
+    UNAVAILABLE = "Start it with: mise -C ~/.dotfiles run executor:run"
+    INVALID = "Check the executor entry in `claude mcp list` and the Executor server's logs."
+
+
+class Stop(Exception):
+    def __init__(self, outcome, detail):
+        self.outcome = outcome
+        self.detail = detail
+
+
+class Deadline(Exception):
+    pass
+
+
+class Rejected(Exception):
+    pass
+
+
+def on_alarm(_signal, _frame):
+    raise Deadline
+
+
+def require_configured_url():
+    path = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~"), ".claude.json")
+    try:
+        with open(path, encoding="utf-8") as file:
+            url = json.load(file)["mcpServers"]["executor"]["url"]
+    except (OSError, ValueError, KeyError, TypeError):
+        url = None
+    if url != URL:
+        raise Stop(Outcome.INVALID, f"Claude's user-level executor server is not set to {URL}.")
+
+
+def read_store():
+    config_dir = os.environ.get("CLAUDE_CONFIG_DIR")
+    if sys.platform != "darwin":
+        path = os.path.join(config_dir or os.path.expanduser("~/.claude"), ".credentials.json")
+        try:
+            with open(path, "rb") as file:
+                return file.read()
+        except FileNotFoundError:
+            raise Stop(Outcome.AUTH, "Claude has no stored login.") from None
+
+    service = "Claude Code-credentials"
+    if config_dir:
+        service += "-" + hashlib.sha256(config_dir.encode()).hexdigest()[:8]
+    user = os.environ.get("USER") or getpass.getuser()
+    try:
+        result = subprocess.run(
+            [SECURITY, "find-generic-password", "-a", user, "-s", service, "-w"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    except Deadline:
+        raise Stop(Outcome.AUTH, "The macOS keychain did not answer in time.") from None
+    if result.returncode:
+        raise Stop(Outcome.AUTH, f"Claude's login is not readable in the macOS keychain (status {result.returncode}).")
+    return result.stdout
+
+
+def read_login():
+    logins = [
+        login
+        for login in json.loads(read_store()).get("mcpOAuth", {}).values()
+        if login.get("serverName") == "executor" and login.get("serverUrl") == URL and login.get("accessToken")
+    ]
+    if not logins:
+        raise Stop(Outcome.AUTH, "Claude is not signed in to Executor.")
+    return max(logins, key=lambda login: login.get("expiresAt") or 0)
+
+
+def reaches_tools(token):
+    """Return False if Executor rejects the token."""
+    # http.client ignores proxy settings and does not follow redirects.
+    connection = http.client.HTTPConnection("127.0.0.1", 4400)
+    headers = {
+        "Host": "localhost:4400",
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/json, text/event-stream",
+        "Content-Type": "application/json",
+    }
+
+    def post(message, expected_status):
+        connection.request("POST", "/mcp", json.dumps({"jsonrpc": "2.0", **message}), headers)
+        response = connection.getresponse()
+        body = response.read()
+        if response.status != expected_status:
+            if response.status in (401, 403):
+                raise Rejected
+            outcome = Outcome.UNAVAILABLE if response.status >= 500 else Outcome.INVALID
+            raise Stop(outcome, f"Executor answered {message['method']} with HTTP {response.status}.")
+        return response, body
+
+    def call(request_id, method, params):
+        response, body = post({"id": request_id, "method": method, "params": params}, 200)
+        reply = json.loads(body)
+        if reply.get("jsonrpc") != "2.0" or reply.get("id") != request_id or "error" in reply:
+            raise ValueError
+        return response, reply["result"]
+
+    try:
+        client = {"name": "check-executor", "version": "1"}
+        response, _ = call(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client})
+        session = response.getheader("Mcp-Session-Id")
+        if session:
+            headers["Mcp-Session-Id"] = session
+        post({"method": "notifications/initialized"}, 202)
+        _, result = call(2, "tools/list", {})
+        if not any(tool["name"] == "skills" for tool in result["tools"]):
+            raise ValueError
+        return True
+    except Rejected:
+        return False
+    except OSError:
+        raise Stop(Outcome.UNAVAILABLE, f"Executor is not answering at {URL}.") from None
+    finally:
+        connection.close()
+
+
+def check():
+    require_configured_url()
+    rejected = None
+    try:
+        while True:
+            login = read_login()
+            if login["accessToken"] != rejected:
+                if reaches_tools(login["accessToken"]):
+                    return
+                rejected = login["accessToken"]
+            if not login.get("refreshToken"):
+                raise Stop(Outcome.AUTH, "Executor rejected Claude's login.")
+            time.sleep(0.2)  # Claude may be storing a refreshed token now.
+    except Deadline:
+        if rejected:
+            raise Stop(Outcome.AUTH, "Executor rejected Claude's login, and Claude did not refresh it in time.") from None
+        raise Stop(Outcome.UNAVAILABLE, f"Executor did not answer in time at {URL}.") from None
+
+
+def run():
+    try:
+        signal.signal(signal.SIGALRM, on_alarm)
+        signal.setitimer(signal.ITIMER_REAL, DEADLINE)
+        check()
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        return Outcome.SUCCESS, ""
+    except Stop as stop:
+        return stop.outcome, stop.detail
+    except Exception:  # Exception text can contain the token, so do not report it.
+        return Outcome.INVALID, "Executor or Claude's stored login returned unexpected data."
+
+
+def main():
+    outcome, detail = run()
+    if outcome is not Outcome.SUCCESS:
+        reason = f"{detail} {outcome.value} Then send the prompt again."
+        print(json.dumps({"decision": "block", "reason": reason}))
+
+
+main()
