@@ -4,61 +4,48 @@
 
 ## Lint
 
-Run `mise run lint` to check all files. Run `mise run lint-fix` to apply safe fixes. Both commands use `hk.pkl`. GitHub Actions workflows use jactionlint with the pedantic profile in `.github/jactionlint.yaml`. Markdown uses rumdl. `.rumdl.toml` turns off line-length checks.
+Run `mise run lint` to check all files. Run `mise run lint-fix` to apply safe fixes.
 
-## Update project tools
+## Update tools
 
-Run these commands from the repository root. Install the versions in `mise.lock`:
+Run these commands from the repository root. Choose one row and replace `shellcheck` with the tool you want to update.
+
+| Scope | Update the lock | Install |
+| --- | --- | --- |
+| Project | `mise lock --bump shellcheck` | `mise install --locked` |
+| Global | `mise lock --global --bump shellcheck` | `mise -C ~ install --locked` |
+
+The project uses the root `mise.lock`. After changing the Go version in `go.mod`, run `mise lock` and commit both files together. The scheduled updater runs in safe mode and skips this pin.
+
+For global updates, use the checkout linked to `~/.dotfiles` by bootstrap. Review the lockfile and any generated files under [files/home/.config/mise/](files/home/.config/mise/). Install from your home directory so project tools do not override global tools.
+
+Verify the change and review the diff before committing.
 
 ```sh
-mise install --locked
-```
-
-To update a tool within its `mise.toml` request, regenerate the lock, then check and review the changes. The wait is `minimum_release_age` in `mise.toml`. A version locked inside that wait can move backward.
-
-```sh
-mise lock --bump shellcheck
-mise install --locked
 mise run lint
 mise run test:integration
-git diff -- mise.toml mise.lock
+git diff
 ```
-
-Use `mise lock` to refresh lock metadata without changing the locked versions. The lock covers Linux x64 and macOS arm64. Mise reads the Go version from `go.mod`; after changing that version or a tool request, run `mise lock` again. Commit `mise.toml`, `go.mod`, and `mise.lock` changes together when applicable.
-
-## Update global tools
-
-Bootstrap installs the versions in `files/home/.config/mise/mise.lock` with `--locked`. The lock covers Linux x64 and macOS arm64. Mise links it to `~/.config/mise/mise.lock`; native dependency sidecars in the adjacent `locks/` directory stay in the checkout.
-
-After bootstrap, update one global tool within its `config.toml` request. The wait is `minimum_release_age` in that file. A version locked inside that wait can move backward. The same key is the global mise setting after bootstrap.
-
-```sh
-mise lock --global --bump shellcheck
-mise -C ~ install --locked
-mise run lint
-mise run test:integration
-git diff -- files/home/.config/mise/config.toml files/home/.config/mise/mise.lock files/home/.config/mise/locks
-```
-
-Use `mise lock --global` to refresh metadata without changing locked versions. Commit the global config, lock, and generated sidecars together when applicable. Keep sidecars as generated; the lock verifies their content digest. `bin/setup.sh` still performs deliberate tool upgrades.
 
 ## Update locks on a schedule
 
-The `Update mise locks` workflow opens a pull request for `mise.lock` and `files/home/.config/mise/mise.lock`. It reads `minimum_release_age` from each config and locks a version only when that resolution is newer than the committed lock. A prefix request such as `2` or `1.27` stays inside that prefix. Mise does not refuse a major bump of a `latest` or `lts` request, and this workflow does not add a filter for one. The workflow sets `MISE_SAFE=1`. Safe mode hides the Go version read from `go.mod`, so the job does not bump that pin. After changing `go.mod`, run `mise lock` yourself. A run that only finds versions inside the age window does not open a pull request, because no lock file changes. The table lists a tool only when its locked version changes. Pending is a newer release still inside the age window on that same row, and the column is omitted when no row has one.
+The [Update mise tools workflow](.github/workflows/update-mise-tools.yml) opens a pull request for both lockfiles. It applies each config's `minimum_release_age` and only updates a tool if the eligible version is newer. Requests for `latest` or `lts` can cross major versions.
 
-Set repository secrets `MISE_LOCKS_APP_ID` and `MISE_LOCKS_APP_PRIVATE_KEY` when pull request checks should start on their own. The workflow passes the app id to `actions/create-github-app-token`. That input is deprecated in favor of `client-id`. Without the secrets, the workflow uses `GITHUB_TOKEN` and dispatches `lint.yml` and `integration-tests.yml`.
+The pull request lists only tools whose locked versions changed. The Pending column appears when one of those tools has a newer release inside the age window.
 
-Set repository variable `MISE_LOCKS_AUTOMERGE` to `true` to turn on auto-merge for the lock pull request. Leave the variable unset to keep auto-merge off. Auto-merge cannot skip a major bump of a `latest` or `lts` tool. Allow auto-merge in the repository settings, and require the checks `Lint`, `Integration test (macos-latest)`, and `Integration test (ubuntu-26.04)`. If more than one merge method is allowed, `gh pr merge --auto` will not pick one, so allow a single method before turning the variable on.
+Set the repository secrets `MISE_LOCKS_APP_CLIENT_ID` and `MISE_LOCKS_APP_PRIVATE_KEY` to let the GitHub App trigger pull request checks. Without both secrets, the workflow uses `GITHUB_TOKEN` and dispatches `lint.yml` and `integration-tests.yml`.
+
+Auto-merge is off by default. To enable it for lock updates, set `MISE_LOCKS_AUTOMERGE` to `true` in the repository variables. This includes major updates. Enable auto-merge in the repository settings and allow a single merge method so `gh pr merge --auto` can select it. Require the checks `Lint`, `Integration test (macos-latest)`, and `Integration test (ubuntu-26.04)`.
 
 ## Integration tests
 
-Install mise, then run the suite from the repository root. Mise selects the Go version from the root `go.mod`:
+Run the suite from the repository root.
 
 ```sh
 mise run test:integration
 ```
 
-On a normal machine, this runs the installed pre-commit hook test in an isolated repository and reports the bootstrap test as skipped. The bootstrap test installs packages and changes machine settings. To run the full suite, use a disposable macOS or Linux VM and run:
+On a normal machine, the suite tests the pre-commit hook in an isolated repository and skips bootstrap. The bootstrap test installs packages and changes machine settings. Run the full suite only on a disposable macOS or Linux VM.
 
 ```sh
 DOTFILES_INTEGRATION_DISPOSABLE=1 mise run test:integration

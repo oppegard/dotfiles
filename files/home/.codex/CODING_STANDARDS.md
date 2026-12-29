@@ -44,4 +44,3 @@ Use these tools when available:
 - Shell scripts: `shellcheck`.
 - GitHub: `gh`.
 - GitHub Actions: `jactionlint`.
-- mise: consult https://mise.jdx.dev/ for current documentation.

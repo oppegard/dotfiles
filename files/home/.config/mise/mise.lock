@@ -37,6 +37,14 @@ ref = "v1.22.0"
 commit = "29eb672485fcf0db54c5e6e886e05db91c50527c"
 checksum = "blake3:12d992c55495ba8279b9188a72889675fad2a5a2b12d4e603e882f61220d0e04"
 
+[[skills.writing-for-agents]]
+source = "github:mattpocock/skills"
+path = "skills/productivity/writing-for-agents"
+version = "1"
+tag = "v1.3.2"
+commit = "d1478fcb140db0b93c0c8df17bcfd311844749d0"
+checksum = "blake3:1d5d2f20484e85015349bd7847a684ecc5b2e7d4d8a1b85042ff4c4a90488174"
+
 [[tools.age]]
 version = "1.4.0"
 backend = "aqua:FiloSottile/age"

@@ -1,8 +1,7 @@
-min_version = "2026.12.4"
+min_version = "2026.12.10"
 
 
 [settings]
-auto_update = true
 dotfiles.default_mode = "symlink"
 dotfiles.root = "~/.dotfiles"
 experimental = true
@@ -13,6 +12,7 @@ locked_scopes = ["global", "system"]
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 minimum_release_age = "7d"
+self_update.auto = true
 skills.global_dirs = [".agents/skills", ".claude/skills"]
 
 
@@ -47,6 +47,7 @@ git_email = "mise@{hostname}"
 "~/.config/mise/config.linux.toml" = "~/.dotfiles/files/home/.config/mise/config.linux.toml"
 "~/.config/mise/config.macos.toml" = "~/.dotfiles/files/home/.config/mise/config.macos.toml"
 "~/.config/mise/config.toml" = "~/.dotfiles/files/home/.config/mise/config.toml"
+"~/.config/mise/mise.home.lock" = "~/.dotfiles/files/home/.config/mise/mise.home.lock"
 "~/.config/mise/mise.lock" = "~/.dotfiles/files/home/.config/mise/mise.lock"
 "~/.config/mise/tasks" = "~/.dotfiles/files/home/.config/mise/tasks"
 "~/.config/mise/miserc.toml" = {
@@ -187,3 +188,8 @@ ref = "v1.22.0"
 source = "github:sidwebworks/nit"
 path = "crates/nit-ai/src/skills/nit-what-breaks"
 ref = "v1.22.0"
+
+[skills.writing-for-agents]
+source = "github:mattpocock/skills"
+path = "skills/productivity/writing-for-agents"
+version = "1"
