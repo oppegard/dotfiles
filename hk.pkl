@@ -10,6 +10,7 @@ local globalMise = (Builtins.mise_config_dir) {
 }
 
 steps {
+  ["arbitre"] = Builtins.arbitre
   ["betterleaks"] = (Builtins.betterleaks) {
     config = ".betterleaks.toml"
   }
@@ -19,21 +20,6 @@ steps {
   ["go_fmt"] = Builtins.go_fmt
   ["go_vet"] = Builtins.go_vet
   ["hk_validate"] = Builtins.hk_validate
-  ["jactionlint"] = (Builtins.jactionlint) {
-    diagnostic_format = "sarif"
-    check = new CommandSpec {
-      command = "jactionlint --format sarif {{ files }}"
-      effect = "read"
-    }
-    check_diff = new CommandSpec {
-      command = "hk util sarif-diff -- jactionlint --format sarif {{ files }}"
-      effect = "read"
-    }
-    fix = new CommandSpec {
-      command = "jactionlint --fix {{ files }}"
-      effect = "write"
-    }
-  }
   ["karabiner"] {
     local cli = "/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli"
     glob = "files/home/.config/karabiner/assets/complex_modifications/*.json"
