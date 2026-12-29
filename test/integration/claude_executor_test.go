@@ -65,11 +65,11 @@ func (server *fakeExecutor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch method {
 	case "initialize":
 		w.Header().Set("Mcp-Session-Id", "fixture-session")
-		writeResult(w, message.ID, `{"protocolVersion":"2025-06-18","capabilities":{"tools":{}}}`)
+		writeResult(w, message.ID, `{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}`)
 	case "notifications/initialized":
 		w.WriteHeader(http.StatusAccepted)
 	case "tools/list":
-		writeResult(w, message.ID, `{"tools":[{"name":"execute"},{"name":"skills"}]}`)
+		writeResult(w, message.ID, `{"tools":[{"name":"execute","inputSchema":{"type":"object"}},{"name":"skills","inputSchema":{"type":"object"}}]}`)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
@@ -240,6 +240,33 @@ func TestExecutorHookUsesCustomConfigDir(t *testing.T) {
 	want := fmt.Sprintf("Claude Code-credentials-%x\n", sha256.Sum256([]byte(dir)))[:len("Claude Code-credentials-")+8]
 	if got := readPolicyLog(t, filepath.Join(fixture.home, "security-args")); !strings.Contains(got, want+"\n") {
 		t.Fatalf("security arguments %q lack service %q", got, want)
+	}
+}
+
+func TestExecutorHookRejectsMalformedReplies(t *testing.T) {
+	for _, test := range []struct{ name, method, reply string }{
+		{"bad capabilities", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"capabilities":"tools"}}`},
+		{"boolean ID", "initialize", `{"jsonrpc":"2.0","id":true,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
+		{"null tool schema", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":null}]}}`},
+		{"malformed tool after skills", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{"type":"object"}},null]}}`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			fixture := newHookFixture(t, true)
+			fixture.server.override = func(w http.ResponseWriter, _ *http.Request, method string) bool {
+				if method != test.method {
+					return false
+				}
+				if method == "initialize" {
+					w.Header().Set("Mcp-Session-Id", "fixture-session")
+				}
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, test.reply)
+				return true
+			}
+			if reason, _ := fixture.run(t); !strings.Contains(reason, "Check the executor entry") {
+				t.Fatalf("hook must block malformed reply; reason = %q, requests = %s", reason, fixture.server.log())
+			}
+		})
 	}
 }
 
