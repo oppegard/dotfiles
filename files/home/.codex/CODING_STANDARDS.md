@@ -43,4 +43,4 @@ Use these tools when available:
 
 - Shell scripts: `shellcheck`.
 - GitHub: `gh`.
-- GitHub Actions: `jactionlint`.
+- GitHub Actions: `arbitre`.
