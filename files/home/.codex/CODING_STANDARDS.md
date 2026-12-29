@@ -15,35 +15,25 @@
 
 ## Git
 
-Use Conventional Commits 1.0.0. Limit titles to 50 characters and wrap
-bodies at 72 characters. Explain what changed and why in the body.
+Use Conventional Commits 1.0.0. Limit titles to 50 characters and wrap bodies at 72 characters. Explain what changed and why in the body.
 
-Keep the main PR description concise. For planned changes, follow the
-Plan lifecycle in Change workflow.
+Keep the main PR description concise. For planned changes, follow the Plan lifecycle in Change workflow.
 
-You may create worktrees under `~/src/worktrees/<repo>/YYYYMMDD-<topic>`.
-Report the exact path when creating one.
+You may create worktrees under `~/src/worktrees/<repo>/YYYYMMDD-<topic>`. Report the exact path when creating one.
 
 ## Code review and nit
 
-Use nit MCP alongside pstack. If nit is unavailable, say so and continue
-with the usual workflow.
+Use nit MCP alongside pstack. If nit is unavailable, say so and continue with the usual workflow.
 
-- For PR reviews, use `nit-review-pr` even in `poteto-mode`. Apply relevant
-  pstack principles and review skills.
+- For PR reviews, use `nit-review-pr` even in `poteto-mode`. Apply relevant pstack principles and review skills.
 - For impact analysis or shared contract changes, use `nit-what-breaks`.
 - For failed PR checks, use `nit-ci-to-diff`.
 - For dependency behavior, use `nit-library-source`.
-- For PR descriptions, use `nit-pr-body` and follow the repository's
-  template and writing conventions.
+- For PR descriptions, use `nit-pr-body` and follow the repository's template and writing conventions.
 
-Confirm the repository, worktree and revision before reviewing code.
-Prefer nit for code navigation. Use Git, local files and tests to verify
-findings or fill gaps in nit's coverage.
+Confirm the repository, worktree and revision before reviewing code. Prefer nit for code navigation. Use Git, local files and tests to verify findings or fill gaps in nit's coverage.
 
-For PR and branch reviews, include an "Open in nit" link in the
-review summary. Get the URL from `nit status` and verify that it
-matches the repository and branch under review.
+For PR and branch reviews, include an "Open in nit" link in the review summary. Get the URL from `nit status` and verify that it matches the repository and branch under review.
 
 Verify each finding independently. Report each issue once, most severe first.
 

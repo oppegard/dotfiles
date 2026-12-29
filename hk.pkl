@@ -75,7 +75,8 @@ steps {
     exclude = List("**/Tuna/config.toml", globalMise.dir) + Builtins.mise.glob
   }
   ["trailing_whitespace"] = (Builtins.trailing_whitespace) {
-    exclude = List("files/home/.config/omarchy/branding/**/**")
+    // Let rumdl preserve Markdown hard breaks written with two spaces.
+    exclude = List("files/home/.config/omarchy/branding/**/**") + Builtins.rumdl.glob
   }
   ["yamlfmt"] = Builtins.yamlfmt
 }

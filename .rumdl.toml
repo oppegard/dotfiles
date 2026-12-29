@@ -1,22 +1,27 @@
 # rumdl configuration for the hk rumdl builtin.
 #
-# MD013 (line length) is off. Plan and research notes use long sentences, and
-# reflow would rewrite them.
-#
 # MD034 (bare URLs) is off. GitHub-flavored markdown already autolinks a bare
 # https URL, so rumdl does not wrap one in angle brackets.
 #
 # Remaining per-file ignores are ones rumdl cannot fix, or should not rewrite:
-# MD022 and MD025 preserve generated pstack headings in both Codex files.
+# MD013, MD022 and MD025 preserve pstack's model rows and headings.
 # MD057 allows links to paths outside this repository in plan and research notes.
 # Skill files satisfy MD041 through front-matter-title-pattern below.
 
 [global]
 cache = false
-disable = ["MD013", "MD034"]
-exclude = ["vendor/**"]
+disable = ["MD034"]
 # GitHub-flavored markdown. rumdl accepts "gfm" as that flavor.
 flavor = "gfm"
+
+
+[MD013]
+# Join wrapped prose without imposing a maximum line length.
+line-length = 0
+reflow = true
+reflow-mode = "normalize"
+# Include lines that consist of a Markdown link.
+strict = true
 
 
 [MD041]
@@ -28,4 +33,4 @@ front-matter-title-pattern = "^(name|title):"
 "docs/plans/20261001-git-tab-completion-regression.md" = ["MD057"]
 "docs/research/20260917-macos-27-menu-bar-order-automation.md" = ["MD057"]
 "files/home/.codex/AGENTS.md" = ["MD022", "MD025"]
-"files/home/.codex/pstack-models.md" = ["MD022", "MD025"]
+"files/home/.codex/pstack-models.md" = ["MD013", "MD022", "MD025"]

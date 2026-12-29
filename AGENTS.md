@@ -16,11 +16,11 @@ These are my dotfiles. See @README.md.
 - `jactionlint`: Checks GitHub Actions workflows with the pedantic profile.
 - `mise`: Checks project mise config formatting.
 - `newlines`: Checks file endings (excluding Alfred).
-- `rumdl`: Checks Markdown as GitHub-flavored markdown, excluding vendor files. `.rumdl.toml` disables line-length checks and leaves bare URLs as written.
+- `rumdl`: Checks GitHub-flavored Markdown. Keep each paragraph on one line. `mise run lint-fix` joins wrapped prose and preserves explicit line breaks and bare URLs.
 - `shellcheck`: Lints shell scripts (excluding Alfred and vendor files).
 - `shfmt`: Checks shell formatting (excluding Alfred and vendor files).
 - `tombi`: Checks TOML formatting (excluding Tuna's config).
-- `trailing_whitespace`: Checks trailing whitespace.
+- `trailing_whitespace`: Checks trailing whitespace outside Markdown. rumdl handles Markdown.
 - `yamlfmt`: Checks YAML formatting.
 
 ## Mise Use
