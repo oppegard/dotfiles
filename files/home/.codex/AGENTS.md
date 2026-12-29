@@ -34,7 +34,7 @@ Before starting work, read the relevant sections of [CODING_STANDARDS.md](CODING
 - Significant changes or handoffs: Change workflow.
 - Commits, PRs, or worktrees: Git.
 - For code reviews including `poteto-mode`, impact analysis, shared contract changes, failed PR checks, dependency investigations or PR descriptions, read [Code review and nit](CODING_STANDARDS.md#code-review-and-nit).
-- Shell scripts, GitHub, GitHub Actions, or mise: Tools.
+- Shell scripts, GitHub, or GitHub Actions: Tools.
 - Agile, XP, or consulting guidance: Consulting.
 
 <!-- rumdl-disable MD013 -->
