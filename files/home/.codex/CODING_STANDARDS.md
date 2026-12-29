@@ -41,6 +41,10 @@ Confirm the repository, worktree and revision before reviewing code.
 Prefer nit for code navigation. Use Git, local files and tests to verify
 findings or fill gaps in nit's coverage.
 
+For PR and branch reviews, include an "Open in nit" link in the
+review summary. Get the URL from `nit status` and verify that it
+matches the repository and branch under review.
+
 Verify each finding independently. Report each issue once, most severe first.
 
 ## Tools
