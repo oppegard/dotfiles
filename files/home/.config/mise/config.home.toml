@@ -1,17 +1,10 @@
-[bootstrap.repos]
-"~/src/skills/matt-w-horn-skills" = {
-  url = "https://github.com/matt-w-horn/skills.git",
-  ref = "2aec8f7d1d31b40eb5dc4799a97a533014ade242"
-}
+[skills.horn-financial-planning]
+source = "git::https://github.com/matt-w-horn/skills.git"
+path = "skills/financial-planning"
+ref = "2aec8f7d1d31b40eb5dc4799a97a533014ade242"
 
 
-[dotfiles]
-"~/.agents/skills/horn-financial-planning" = {
-  source = "~/src/skills/matt-w-horn-skills/skills/financial-planning",
-  mode = "symlink"
-}
-
-"~/.agents/skills/horn-life-paths" = {
-  source = "~/src/skills/matt-w-horn-skills/skills/life-paths",
-  mode = "symlink"
-}
+[skills.horn-life-paths]
+source = "git::https://github.com/matt-w-horn/skills.git"
+path = "skills/life-paths"
+ref = "2aec8f7d1d31b40eb5dc4799a97a533014ade242"
