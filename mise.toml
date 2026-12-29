@@ -15,7 +15,7 @@ dirs = [".agents/skills", ".claude/skills"]
 
 
 [tools]
-betterleaks = "1"
+betterleaks = "2"
 hk = { version = "latest", postinstall = "hk install --mise" }
 jactionlint = "2"
 rumdl = "latest"

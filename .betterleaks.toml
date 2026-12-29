@@ -1,0 +1,10 @@
+# Alfred uses workflow object UUIDs as plist dictionary keys.
+filter = '''
+finding.rule_id == "generic-api-key" &&
+attributes.path matches `^Alfred/Alfred\.alfredpreferences/workflows/user\.workflow\.[^/]+/info\.plist$` &&
+finding.line matches `^\s*<key>[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}</key>\s*$`
+'''
+
+
+[extend]
+useDefault = true
