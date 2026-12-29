@@ -33,7 +33,7 @@ The [Update mise tools workflow](.github/workflows/update-mise-tools.yml) opens 
 
 The pull request lists only tools whose locked versions changed. The Pending column appears when one of those tools has a newer release inside the age window.
 
-Set the repository secrets `MISE_LOCKS_APP_CLIENT_ID` and `MISE_LOCKS_APP_PRIVATE_KEY` to let the GitHub App trigger pull request checks. Without both secrets, the workflow uses `GITHUB_TOKEN` and dispatches `lint.yml` and `integration-tests.yml`.
+To let the GitHub App trigger pull request checks, create a `mise-locks` environment that only `main` can deploy to. In that environment, set the variable `MISE_LOCKS_APP_CLIENT_ID` and the secret `MISE_LOCKS_APP_PRIVATE_KEY`. If either is missing, the workflow uses `GITHUB_TOKEN` and dispatches `lint.yml` and `integration-tests.yml`.
 
 Auto-merge is off by default. To enable it for lock updates, set `MISE_LOCKS_AUTOMERGE` to `true` in the repository variables. This includes major updates. Enable auto-merge in the repository settings and allow a single merge method so `gh pr merge --auto` can select it. Require the checks `Lint`, `Integration test (macos-latest)`, and `Integration test (ubuntu-26.04)`.
 
