@@ -2,7 +2,6 @@ min_version = "2026.12.10"
 
 
 [settings]
-auto_update = true
 dotfiles.default_mode = "symlink"
 dotfiles.root = "~/.dotfiles"
 experimental = true
@@ -13,6 +12,7 @@ locked_scopes = ["global", "system"]
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 minimum_release_age = "7d"
+self_update.auto = true
 skills.global_dirs = [".agents/skills", ".claude/skills"]
 
 
