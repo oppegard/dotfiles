@@ -170,7 +170,6 @@ value = []
 "~/.local/bin/restart-soundsource" = "~/.dotfiles/files/home/.local/bin/restart-soundsource"
 "~/.local/bin/try" = "~/.dotfiles/files/home/.local/bin/try-darwin-aarch64"
 
-"~/Library/Application Support/Sublime Text 3/Packages/User" = "~/.dotfiles/files/home/.config/sublime-text/Packages/User"
 "~/Library/Application Support/Rectangle Pro/RectangleProConfig.json" = {
   source = "~/.dotfiles/files/home/Library/Application Support/Rectangle Pro/RectangleProConfig.json",
   mode = "copy"

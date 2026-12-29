@@ -140,6 +140,14 @@ git_email = "mise@{hostname}"
 }
 
 
+[dotfiles.sublime-text]
+source = "~/.dotfiles/files/home/.config/sublime-text/Packages/User"
+variants = [
+  { os = "macos", target = "~/Library/Application Support/Sublime Text/Packages/User" },
+  { os = "linux", target = "~/.config/sublime-text/Packages/User" },
+]
+
+
 [tools]
 jactionlint = "2"
 age = "1"

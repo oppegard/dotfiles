@@ -3,8 +3,6 @@
 "~/.local/bin/screen" = "~/.dotfiles/files/home/.local/bin/screen-5.0.1"
 "~/.local/bin/try" = "~/.dotfiles/files/home/.local/bin/try-linux-x86_64"
 
-"~/.config/sublime-text/Packages/User" = "~/.dotfiles/files/home/.config/sublime-text/Packages/User"
-
 
 [bootstrap.packages]
 "apt:bash" = "latest"
