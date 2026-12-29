@@ -1,6 +1,6 @@
 {
   "name": "executor",
-  "description": "Executor skill, plus a SessionStart warning when the Executor MCP server is down or needs sign-in.",
-  "version": "1.0.0",
+  "description": "Browse Executor and block prompts when Claude cannot access its tools.",
+  "version": "1.1.0",
   "defaultEnabled": true
 }

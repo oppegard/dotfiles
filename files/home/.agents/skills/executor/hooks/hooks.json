@@ -1,13 +1,14 @@
 {
   "hooks": {
-    "SessionStart": [
+    "UserPromptSubmit": [
       {
-        "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/check-executor\"",
-            "timeout": 2
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/check-executor",
+            "args": [],
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       }

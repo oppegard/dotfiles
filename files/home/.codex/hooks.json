@@ -9,14 +9,16 @@
             "timeout": 5
           }
         ]
-      },
+      }
+    ],
+    "UserPromptSubmit": [
       {
-        "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c '\"$HOME/.agents/skills/executor/scripts/check-executor\" codex'",
-            "timeout": 2
+            "command": "/bin/sh -c 'cd \"$HOME\" && exec \"$HOME/.local/share/mise/installs/bun/1/bin/bun\" --no-env-file \"$HOME/.agents/skills/executor/scripts/check-codex.mjs\"'",
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       }
