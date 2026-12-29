@@ -65,11 +65,11 @@ func (server *fakeExecutor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch method {
 	case "initialize":
 		w.Header().Set("Mcp-Session-Id", "fixture-session")
-		writeResult(w, message.ID, `{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}`)
+		writeResult(w, message.ID, `{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1","title":"Fixture"},"capabilities":{"tools":{"listChanged":true},"logging":{}},"instructions":"Fixture instructions"}`)
 	case "notifications/initialized":
 		w.WriteHeader(http.StatusAccepted)
 	case "tools/list":
-		writeResult(w, message.ID, `{"tools":[{"name":"execute","inputSchema":{"type":"object"}},{"name":"skills","inputSchema":{"type":"object"}}]}`)
+		writeResult(w, message.ID, `{"tools":[{"name":"execute","description":"Run code","inputSchema":{"type":"object","properties":{"code":{"type":"string"}},"required":["code"]}},{"name":"skills","inputSchema":{"type":"object"},"annotations":{"readOnlyHint":true}}],"_meta":{}}`)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
@@ -249,6 +249,28 @@ func TestExecutorHookRejectsMalformedReplies(t *testing.T) {
 		{"boolean ID", "initialize", `{"jsonrpc":"2.0","id":true,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
 		{"null tool schema", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":null}]}}`},
 		{"malformed tool after skills", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{"type":"object"}},null]}}`},
+		{"array reply", "initialize", `[]`},
+		{"array result", "initialize", `{"jsonrpc":"2.0","id":1,"result":[]}`},
+		{"wrong JSON-RPC version", "initialize", `{"jsonrpc":"1.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
+		{"string ID", "initialize", `{"jsonrpc":"2.0","id":"1","result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
+		{"float ID", "initialize", `{"jsonrpc":"2.0","id":1.0,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
+		{"missing protocol", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
+		{"unsupported protocol", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":{}}}}`},
+		{"missing server info", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}}}}`},
+		{"null server info", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":null,"capabilities":{"tools":{}}}}`},
+		{"non-string server name", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":1,"version":"1"},"capabilities":{"tools":{}}}}`},
+		{"missing server version", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture"},"capabilities":{"tools":{}}}}`},
+		{"string capabilities with valid server", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":"tools"}}`},
+		{"null tools capability", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":null}}}`},
+		{"array tools capability", "initialize", `{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"fixture","version":"1"},"capabilities":{"tools":[]}}}`},
+		{"tools object", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":{}}}`},
+		{"missing tool schema", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills"}]}}`},
+		{"array tool schema", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":[]}]}}`},
+		{"non-object schema type", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{"type":"array"}}]}}`},
+		{"missing schema type", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{}}]}}`},
+		{"non-string name after skills", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{"type":"object"}},{"name":null,"inputSchema":{"type":"object"}}]}}`},
+		{"empty name after skills", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{"type":"object"}},{"name":"","inputSchema":{"type":"object"}}]}}`},
+		{"bad schema after skills", "tools/list", `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"skills","inputSchema":{"type":"object"}},{"name":"execute","inputSchema":null}]}}`},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			fixture := newHookFixture(t, true)
@@ -338,8 +360,8 @@ func TestExecutorHookBlocks(t *testing.T) {
 		{"malformed response", invalid, respond("tools/list", body("<html>"))},
 		{"empty response", invalid, respond("tools/list", body("{}"))},
 		{"JSON-RPC error", invalid, respond("tools/list", body(`{"jsonrpc":"2.0","id":2,"error":{"code":-1,"message":"fixture-error"}}`))},
-		{"wrong request ID", invalid, respond("tools/list", body(`{"jsonrpc":"2.0","id":7,"result":{"tools":[{"name":"skills"}]}}`))},
-		{"missing tool", invalid, respond("tools/list", body(`{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"other"}]}}`))},
+		{"wrong request ID", invalid, respond("tools/list", body(`{"jsonrpc":"2.0","id":7,"result":{"tools":[{"name":"skills","inputSchema":{"type":"object"}}]}}`))},
+		{"missing tool", invalid, respond("tools/list", body(`{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"other","inputSchema":{"type":"object"}}]}}`))},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()

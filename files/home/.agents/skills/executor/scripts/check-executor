@@ -115,21 +115,46 @@ def token_accepted(token):
     def call(request_id, method, params):
         response, body = post({"id": request_id, "method": method, "params": params}, 200)
         reply = json.loads(body)
-        if reply.get("jsonrpc") != "2.0" or reply.get("id") != request_id or "error" in reply:
+        if (
+            not isinstance(reply, dict)
+            or reply.get("jsonrpc") != "2.0"
+            or type(reply.get("id")) is not int
+            or reply["id"] != request_id
+            or "error" in reply
+            or not isinstance(reply.get("result"), dict)
+        ):
             raise ValueError
         return response, reply["result"]
 
     try:
         client = {"name": "check-executor", "version": "1"}
         response, server = call(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client})
-        if "tools" not in server["capabilities"]:
+        server_info = server.get("serverInfo")
+        capabilities = server.get("capabilities")
+        if (
+            server.get("protocolVersion") != "2025-06-18"
+            or not isinstance(server_info, dict)
+            or not isinstance(server_info.get("name"), str)
+            or not isinstance(server_info.get("version"), str)
+            or not isinstance(capabilities, dict)
+            or not isinstance(capabilities.get("tools"), dict)
+        ):
             raise ValueError
         session = response.getheader("Mcp-Session-Id")
         if session:
             headers["Mcp-Session-Id"] = session
         post({"method": "notifications/initialized"}, 202)
         _, result = call(2, "tools/list", {})
-        if not any(tool["name"] == "skills" for tool in result["tools"]):
+        tools = result.get("tools")
+        if not isinstance(tools, list):
+            raise ValueError
+        for tool in tools:
+            if not isinstance(tool, dict) or not isinstance(tool.get("name"), str) or not tool["name"]:
+                raise ValueError
+            schema = tool.get("inputSchema")
+            if not isinstance(schema, dict) or schema.get("type") != "object":
+                raise ValueError
+        if not any(tool["name"] == "skills" for tool in tools):
             raise ValueError
         return True
     except Rejected:
