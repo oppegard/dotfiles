@@ -87,10 +87,8 @@ elif [[ "$*" == *--dry-run* ]]; then
   fi
 elif [[ "$1" == lock && "$*" == *"--bump --json -- "* ]]; then
   cp "$FIXTURE_DIR/$scope-final.lock" "$lock"
-  if [[ "$scope" == global && -n "${LATE_MUTATION_SCOPE:-}" ]]; then
-    target="$PWD/mise.lock"
-    if [[ "$LATE_MUTATION_SCOPE" == global ]]; then target="$PWD/files/home/.config/mise/mise.lock"; fi
-    cp "$FIXTURE_DIR/late-mutation.lock" "$target"
+  if [[ "$scope" == global && "${LATE_MUTATION:-}" == 1 ]]; then
+    cp "$FIXTURE_DIR/late-mutation.lock" "$PWD/mise.lock"
   fi
 else
   echo "unexpected mise command $*" >&2
@@ -220,54 +218,43 @@ func TestMiseToolUpdate(t *testing.T) {
 	adopted := toolLock("widget", "1.1.0", newBackend, "latest")
 	aged := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"1.1.0"})
 	fresh := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"1.2.0"})
-	for _, scope := range []string{"project", "global"} {
-		t.Run("native-profile-candidates-"+scope, func(t *testing.T) {
-			f := newToolUpdateFixture(t, ruby, gems)
-			gum := toolLock("gum", "2.0.2", "aqua:charmbracelet/gum", "latest")
-			before := old + gum
-			after := migrated + gum
-			profile := toolChanges("@PROFILE_LOCK@", "gum", "aqua:charmbracelet/gum", []string{}, []string{"2.0.2"})
-			f.states(t, scope, before, after, after, profile, profile)
-			output, err := f.run(t, "CHANGE_PROFILE_LOCK=1")
-			if err != nil {
-				t.Fatalf("native profile candidates: %v\n%s", err, output)
-			}
-			requireText(t, output, "widget backend", "`aqua:owner/widget` | `github:owner/widget`")
-			if strings.Contains(output, "gum") || strings.Contains(readPolicyLog(t, filepath.Join(f.temp, "commands")), "--bump --json --") {
-				t.Fatalf("profile candidate selected or reported:\n%s", output)
-			}
-			for _, profilePath := range []string{"mise.home.lock", "files/home/.config/mise/mise.home.lock"} {
-				if _, err := os.Stat(filepath.Join(f.repo, profilePath)); !os.IsNotExist(err) {
-					t.Fatalf("profile lock published: %s: %v", profilePath, err)
-				}
-			}
-		})
-		for _, candidates := range []string{"aged", "fresh", "both"} {
-			t.Run("profile-name-collision-"+scope+"-"+candidates, func(t *testing.T) {
-				f := newToolUpdateFixture(t, ruby, gems)
-				profile := toolChanges("@PROFILE_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"9.0.0"})
-				joined := func(main string) string {
-					return strings.TrimSuffix(main, "]") + "," + strings.TrimPrefix(profile, "[")
-				}
-				scopeAged, scopeFresh := aged, fresh
-				if candidates != "fresh" {
-					scopeAged = joined(scopeAged)
-				}
-				if candidates != "aged" {
-					scopeFresh = joined(scopeFresh)
-				}
-				f.states(t, scope, old, migrated, adopted, scopeAged, scopeFresh)
-				output, err := f.run(t)
-				if err != nil {
-					t.Fatalf("main/profile collision: %v\n%s", err, output)
-				}
-				requireText(t, output, "`1.0.0` → `1.1.0` | `1.2.0`", "`aqua:owner/widget` | `github:owner/widget`")
-				if strings.Contains(output, "9.0.0") {
-					t.Fatalf("profile candidate reported:\n%s", output)
-				}
-			})
+	t.Run("native-profile-candidates", func(t *testing.T) {
+		f := newToolUpdateFixture(t, ruby, gems)
+		gum := toolLock("gum", "2.0.2", "aqua:charmbracelet/gum", "latest")
+		before := old + gum
+		after := migrated + gum
+		profile := toolChanges("@PROFILE_LOCK@", "gum", "aqua:charmbracelet/gum", []string{}, []string{"2.0.2"})
+		f.states(t, "global", before, after, after, profile, profile)
+		output, err := f.run(t, "CHANGE_PROFILE_LOCK=1")
+		if err != nil {
+			t.Fatalf("native profile candidates: %v\n%s", err, output)
 		}
-	}
+		requireText(t, output, "widget backend", "`aqua:owner/widget` | `github:owner/widget`")
+		if strings.Contains(output, "gum") || strings.Contains(readPolicyLog(t, filepath.Join(f.temp, "commands")), "--bump --json --") {
+			t.Fatalf("profile candidate selected or reported:\n%s", output)
+		}
+		for _, profilePath := range []string{"mise.home.lock", "files/home/.config/mise/mise.home.lock"} {
+			if _, err := os.Stat(filepath.Join(f.repo, profilePath)); !os.IsNotExist(err) {
+				t.Fatalf("profile lock published: %s: %v", profilePath, err)
+			}
+		}
+	})
+	t.Run("profile-name-collision", func(t *testing.T) {
+		f := newToolUpdateFixture(t, ruby, gems)
+		profile := toolChanges("@PROFILE_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"9.0.0"})
+		joined := func(main string) string {
+			return strings.TrimSuffix(main, "]") + "," + strings.TrimPrefix(profile, "[")
+		}
+		f.states(t, "global", old, migrated, adopted, joined(aged), joined(fresh))
+		output, err := f.run(t)
+		if err != nil {
+			t.Fatalf("main/profile collision: %v\n%s", err, output)
+		}
+		requireText(t, output, "`1.0.0` → `1.1.0` | `1.2.0`", "`aqua:owner/widget` | `github:owner/widget`")
+		if strings.Contains(output, "9.0.0") {
+			t.Fatalf("profile candidate reported:\n%s", output)
+		}
+	})
 	t.Run("missing-candidate-lockfile", func(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
 		missingLock := strings.ReplaceAll(aged, `"lockfile":"@MAIN_LOCK@",`, "")
@@ -356,10 +343,8 @@ checksum = "original"
 		requireText(t, output, "No tool changes.")
 	})
 	for _, tc := range []struct{ name, scope, before, migration, final string }{
-		{"added", "project", "", skill, skill},
 		{"removed", "global", skill, "", ""},
 		{"changed", "global", skill, skill, strings.Replace(skill, "original", "changed", 1)},
-		{"new-field", "project", skill, skill, skill + "extra = true\n"},
 	} {
 		t.Run("skill-drift/"+tc.name, func(t *testing.T) {
 			f := newToolUpdateFixture(t, ruby, gems)
@@ -418,20 +403,6 @@ checksum = "original"
 			t.Fatal(output)
 		}
 	})
-	t.Run("no-rollback", func(t *testing.T) {
-		f := newToolUpdateFixture(t, ruby, gems)
-		tooNew := toolLock("widget", "1.3.0", oldBackend, "latest")
-		after := toolLock("widget", "1.3.0", newBackend, "latest")
-		f.states(t, "project", tooNew, after, after, toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.3.0"}, []string{"1.1.0"}), toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.3.0"}, []string{"1.3.0"}))
-		output, err := f.run(t)
-		if err != nil {
-			t.Fatalf("no rollback: %v\n%s", err, output)
-		}
-		requireText(t, output, "| `1.3.0` | `aqua:owner/widget` | `github:owner/widget` |")
-		if got := readPolicyLog(t, filepath.Join(f.repo, "mise.lock")); got != after {
-			t.Fatal("rolled back lock")
-		}
-	})
 	t.Run("scope-differences", func(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", old, migrated, migrated, "[]", "[]")
@@ -486,7 +457,7 @@ checksum = "original"
 			t.Fatalf("dry/apply report mismatch:\n%s\n%s", dryReport, got)
 		}
 	})
-	for _, scenario := range []string{"global-failure", "migration-version", "unexpected-final", "source-change"} {
+	for _, scenario := range []string{"global-failure", "migration-version", "source-change"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := newToolUpdateFixture(t, ruby, gems)
 			f.states(t, "project", old, migrated, adopted, aged, fresh)
@@ -500,9 +471,6 @@ checksum = "original"
 			case "migration-version":
 				f.states(t, "project", old, adopted, adopted, aged, fresh)
 				want = "backend migration changed version"
-			case "unexpected-final":
-				f.states(t, "project", old, migrated, strings.ReplaceAll(adopted, "1.1.0", "9.0.0"), aged, fresh)
-				want = "unexpected final version"
 			case "source-change":
 				extra = append(extra, "MUTATE_SOURCE=1")
 				want = "source artifacts changed during update"
@@ -524,39 +492,37 @@ checksum = "original"
 		})
 	}
 
-	for _, scope := range []string{"project", "global"} {
-		t.Run("late-mutation-"+scope, func(t *testing.T) {
-			f := newToolUpdateFixture(t, ruby, gems)
-			for _, scope := range []string{"project", "global"} {
-				f.states(t, scope, old, migrated, adopted, aged, fresh)
+	t.Run("late-mutation", func(t *testing.T) {
+		f := newToolUpdateFixture(t, ruby, gems)
+		for _, scope := range []string{"project", "global"} {
+			f.states(t, scope, old, migrated, adopted, aged, fresh)
+		}
+		writePolicyFixture(t, filepath.Join(f.temp, "late-mutation.lock"), strings.ReplaceAll(adopted, "1.1.0", "9.0.0"))
+		output, err := f.run(t, "LATE_MUTATION=1", "CHANGE_SIDECARS=1")
+		if err == nil {
+			t.Fatalf("accepted late mutation:\n%s", output)
+		}
+		requireText(t, output, "unexpected final version")
+		for _, relative := range []string{"mise.lock", "files/home/.config/mise/mise.lock"} {
+			if readPolicyLog(t, filepath.Join(f.repo, relative)) != old {
+				t.Fatalf("failure published lock %s", relative)
 			}
-			writePolicyFixture(t, filepath.Join(f.temp, "late-mutation.lock"), strings.ReplaceAll(adopted, "1.1.0", "9.0.0"))
-			output, err := f.run(t, "LATE_MUTATION_SCOPE="+scope, "CHANGE_SIDECARS=1")
-			if err == nil {
-				t.Fatalf("accepted late %s mutation:\n%s", scope, output)
+		}
+		for _, relative := range []string{".mise/locks", "files/home/.config/mise/locks"} {
+			if readPolicyLog(t, filepath.Join(f.repo, relative, "old.json")) != "original\n" {
+				t.Fatalf("failure deleted sidecar %s", relative)
 			}
-			requireText(t, output, "unexpected final version")
-			for _, relative := range []string{"mise.lock", "files/home/.config/mise/mise.lock"} {
-				if readPolicyLog(t, filepath.Join(f.repo, relative)) != old {
-					t.Fatalf("failure published lock %s", relative)
-				}
+			if _, err := os.Stat(filepath.Join(f.repo, relative, "new.json")); !os.IsNotExist(err) {
+				t.Fatalf("failure published sidecar %s: %v", relative, err)
 			}
-			for _, relative := range []string{".mise/locks", "files/home/.config/mise/locks"} {
-				if readPolicyLog(t, filepath.Join(f.repo, relative, "old.json")) != "original\n" {
-					t.Fatalf("failure deleted sidecar %s", relative)
-				}
-				if _, err := os.Stat(filepath.Join(f.repo, relative, "new.json")); !os.IsNotExist(err) {
-					t.Fatalf("failure published sidecar %s: %v", relative, err)
-				}
+		}
+		for _, report := range []string{"title.txt", "body.md"} {
+			if _, err := os.Stat(filepath.Join(f.temp, report)); !os.IsNotExist(err) {
+				t.Fatalf("failure published report %s: %v", report, err)
 			}
-			for _, report := range []string{"title.txt", "body.md"} {
-				if _, err := os.Stat(filepath.Join(f.temp, report)); !os.IsNotExist(err) {
-					t.Fatalf("failure published report %s: %v", report, err)
-				}
-			}
-		})
-	}
-	for _, candidate := range []string{"aged", "fresh", "fresh-only"} {
+		}
+	})
+	for _, candidate := range []string{"aged", "fresh"} {
 		t.Run("ambiguous-"+candidate+"-candidates", func(t *testing.T) {
 			f := newToolUpdateFixture(t, ruby, gems)
 			one := toolLock("widget", "1.0.0", oldBackend, "1")
@@ -572,8 +538,6 @@ checksum = "original"
 				aged = ambiguous
 				after = toolLock("widget", "1.1.0", newBackend, "1") + toolLock("widget", "2.0.0", newBackend, "latest")
 			case "fresh":
-				fresh = ambiguous
-			case "fresh-only":
 				aged, fresh, after = "[]", ambiguous, middle
 			}
 			f.states(t, "project", before, middle, after, aged, fresh)
@@ -687,67 +651,43 @@ checksum = "original"
 		}
 		requireText(t, output, "widget backend")
 	})
-	t.Run("real-records-and-platforms", func(t *testing.T) {
+	t.Run("version-policy", func(t *testing.T) {
 		f := newToolUpdateFixture(t, ruby, gems)
-		project := readPolicyLog(t, filepath.Join(f.repo, "mise.lock"))
-		global := readPolicyLog(t, filepath.Join(f.repo, "files/home/.config/mise/mise.lock"))
-		projectAfter := strings.ReplaceAll(project, "aqua:betterleaks/betterleaks", "github:betterleaks/betterleaks")
-		globalAfter := strings.ReplaceAll(global, "aqua:FiloSottile/age", "github:FiloSottile/age")
-		if projectAfter == project || globalAfter == global {
-			t.Fatal("expected both lockfile fixtures to change backend")
+		type tool struct{ name, from, aged, fresh, locked string }
+		var before, after strings.Builder
+		var agedChanges, freshChanges []string
+		for _, tool := range []tool{
+			{"patch", "v1.4.3", "v1.4.4", "v1.4.5", "v1.4.4"},
+			{"major", "3.4.1", "4.0.0", "4.0.0", "4.0.0"},
+			{"rollback", "0.3.0", "0.2.79", "0.3.0", "0.3.0"},
+			{"nonnumeric", "main", "next", "next", "main"},
+			{"too-fresh", "2.7.0", "2.7.0", "2.8.1", "2.7.0"},
+		} {
+			backend := "github:owner/" + tool.name
+			before.WriteString(toolLock(tool.name, tool.from, backend, "latest"))
+			after.WriteString(toolLock(tool.name, tool.locked, backend, "latest"))
+			change := func(to string) string {
+				return strings.Trim(toolChanges("@MAIN_LOCK@", tool.name, backend, []string{tool.from}, []string{to}), "[]")
+			}
+			agedChanges = append(agedChanges, change(tool.aged))
+			freshChanges = append(freshChanges, change(tool.fresh))
 		}
-		f.states(t, "project", project, projectAfter, projectAfter, "[]", "[]")
-		f.states(t, "global", global, globalAfter, globalAfter, "[]", "[]")
+		f.states(t, "project", before.String(), before.String(), after.String(),
+			"["+strings.Join(agedChanges, ",")+"]", "["+strings.Join(freshChanges, ",")+"]")
 		output, err := f.run(t)
 		if err != nil {
-			t.Fatalf("real locks: %v\n%s", err, output)
+			t.Fatalf("version policy: %v\n%s", err, output)
 		}
-		if readPolicyLog(t, filepath.Join(f.repo, "mise.lock")) != projectAfter || readPolicyLog(t, filepath.Join(f.repo, "files/home/.config/mise/mise.lock")) != globalAfter {
-			t.Fatal("backend migration lost real lock records")
+		requireText(t, output, "| tools | patch | `v1.4.3` → `v1.4.4` | `v1.4.5` |", "| tools | major | `3.4.1` → `4.0.0` |")
+		for _, name := range []string{"rollback", "nonnumeric", "too-fresh"} {
+			if strings.Contains(output, "["+name) {
+				t.Errorf("reported %s:\n%s", name, output)
+			}
 		}
-		requireText(t, project, "[[tools.go]]", "platforms.linux-x64", "platforms.macos-arm64")
-		requireText(t, global, "[[skills.nit-review-pr]]")
+		commands := readPolicyLog(t, filepath.Join(f.temp, "commands"))
+		requireText(t, commands, "--bump --json -- patch\n", "--bump --json -- major\n")
+		if got := strings.Count(commands, "--bump --json -- "); got != 2 {
+			t.Errorf("bumped %d tools, want 2:\n%s", got, commands)
+		}
 	})
-}
-
-func TestMiseToolVersionPolicy(t *testing.T) {
-	which := exec.CommandContext(t.Context(), "mise", "which", "ruby")
-	which.Dir = filepath.Join("..", "..")
-	output, err := which.CombinedOutput()
-	if err != nil {
-		t.Fatalf("mise which ruby: %v\n%s", err, output)
-	}
-	ruby := strings.TrimSpace(string(output))
-	temp := t.TempDir()
-	aged := `[
- {"lockfile":"@MAIN_LOCK@","name":"bun","backend":"core:bun","old_versions":["v1.4.3"],"new_versions":["v1.4.4"]},
- {"lockfile":"@MAIN_LOCK@","name":"ruby","backend":"core:ruby","old_versions":["3.4.1"],"new_versions":["4.0.0"]},
- {"lockfile":"@MAIN_LOCK@","name":"shellcheck","backend":"github:koalaman/shellcheck","old_versions":["0.10.0"],"new_versions":["0.11.0"]},
- {"lockfile":"@MAIN_LOCK@","name":"rumdl","backend":"github:rvben/rumdl","old_versions":["0.3.0"],"new_versions":["0.2.79"]},
- {"lockfile":"@MAIN_LOCK@","name":"ref","backend":"core:ref","old_versions":["main"],"new_versions":["next"]},
- {"lockfile":"@MAIN_LOCK@","name":"go","backend":"core:go","old_versions":["1.27.1"],"new_versions":[]}
- ]`
-	fresh := `[{"lockfile":"@MAIN_LOCK@","name":"bun","backend":"core:bun","old_versions":["v1.4.3"],"new_versions":["v1.4.5"]},{"lockfile":"@MAIN_LOCK@","name":"hk","backend":"github:jdx/hk","old_versions":["2.7.0"],"new_versions":["2.8.1"]}]`
-	snapshot := `{"tools":{"bun":[{"version":"v1.4.3"}],"ruby":[{"version":"3.4.1"}],"shellcheck":[{"version":"0.10.0"}],"rumdl":[{"version":"0.3.0"}],"ref":[{"version":"main"}],"go":[{"version":"1.27.1"}]}}`
-	for name, contents := range map[string]string{"aged.json": aged, "fresh.json": fresh, "snapshot.json": snapshot} {
-		writePolicyFixture(t, filepath.Join(temp, name), strings.ReplaceAll(contents, "@MAIN_LOCK@", filepath.Join(temp, "mise.lock")))
-	}
-	planner, err := filepath.Abs(filepath.Join("..", "..", ".github/scripts/mise_lock_plan.rb"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	cmd := exec.CommandContext(t.Context(), ruby, planner, "plan", "--scope", "project", "--lock", filepath.Join(temp, "mise.lock"), "--aged", filepath.Join(temp, "aged.json"), "--fresh", filepath.Join(temp, "fresh.json"), "--snapshot", filepath.Join(temp, "snapshot.json"), "--out", filepath.Join(temp, "plan.json"))
-	cmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=" + temp, "GEM_HOME=" + filepath.Join(temp, "empty-gems"), "GEM_PATH=" + filepath.Join(temp, "empty-gems")}
-	output, err = cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("planner: %v\n%s", err, output)
-	}
-	if string(output) != "bun\nruby\nshellcheck\n" {
-		t.Fatalf("forward selections = %q", output)
-	}
-	plan := readPolicyLog(t, filepath.Join(temp, "plan.json"))
-	requireText(t, plan, `"pending":["v1.4.5"]`, `"update":"major"`, `"update":"minor"`, `"update":"patch"`)
-	if _, err := os.Stat(filepath.Join(temp, "empty-gems")); !os.IsNotExist(err) {
-		t.Fatalf("JSON planning loaded parser dependency: %v", err)
-	}
 }

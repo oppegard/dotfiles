@@ -129,66 +129,66 @@ url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_dar
 signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
 
 [[tools.bun]]
-version = "1.4.5"
+version = "1.5.0"
 backend = "core:bun"
 specifiers = ["1"]
 
 [tools.bun."platforms.linux-arm64"]
-checksum = "sha256:18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782468"
+checksum = "sha256:24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958539"
 
 [tools.bun."platforms.linux-arm64-musl"]
-checksum = "sha256:d655765d3a0c0fdf707e27c7aa1a4f2c84f1bbc1f759db7e6e3d3c5be414396c"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64-musl.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782668"
+checksum = "sha256:b5f0ded586b0df8b01e6ed6747c7e34fe3deed2f3e2a5600c5c43172b2af2d43"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959080"
 
 [tools.bun."platforms.linux-x64"]
-checksum = "sha256:94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782581"
+checksum = "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958804"
 
 [tools.bun."platforms.linux-x64-baseline"]
-checksum = "sha256:dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-baseline.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783535"
+checksum = "sha256:95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961103"
 
 [tools.bun."platforms.linux-x64-musl"]
-checksum = "sha256:9b6bdba1fa0914b6adfe48e4438212e2c106d9199b77ba642a9b8a3968a49a59"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782734"
+checksum = "sha256:f8fbc2b0bdb495733e70306a627e4ea86d82ae6d4193b7f0a1c941a7c33f7d71"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959252"
 
 [tools.bun."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e3e6"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl-baseline.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783603"
+checksum = "sha256:a68553da0160d45be95d8eca6d4a34320877edf6e5b81286d69080cd956bfa74"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961582"
 
 [tools.bun."platforms.macos-arm64"]
-checksum = "sha256:b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782467"
+checksum = "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532"
 
 [[tools.gh]]
-version = "2.107.0"
+version = "2.108.0"
 backend = "aqua:cli/cli"
 specifiers = ["2"]
 
 [tools.gh."platforms.linux-arm64"]
-checksum = "sha256:2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f"
-url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566910"
+checksum = "sha256:46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606301"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64"]
-checksum = "sha256:3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270"
-url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566893"
+checksum = "sha256:09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606262"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-arm64"]
-checksum = "sha256:91e143fc21df77ec3130b7e68711f71075dd6aae330296f25fc8819a2f574fbe"
-url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_arm64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/862567001"
+checksum = "sha256:1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606479"
 provenance = "github-attestations"
 
 [[tools.git-lfs]]
@@ -215,26 +215,26 @@ url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwi
 url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/666388058"
 
 [[tools."github:Latias94/merman"]]
-version = "0.12.5"
+version = "0.13.1"
 backend = "github:Latias94/merman"
 specifiers = ["0"]
 
 [tools."github:Latias94/merman"."platforms.linux-arm64"]
-checksum = "sha256:b8fd28ab071d9e9f1a104979ff7f023c0aeab0bed8cc06b6ad1bf0c7ccd9f3e4"
-url = "https://github.com/Latias94/merman/releases/download/v0.12.5/merman-cli-aarch64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/890823892"
+checksum = "sha256:327294e5839f488ebbfc06bcd5d4d7f3881a7af8b43e0d5ce0edf80cc6401cf3"
+url = "https://github.com/Latias94/merman/releases/download/v0.13.1/merman-cli-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/907738844"
 provenance = "github-attestations"
 
 [tools."github:Latias94/merman"."platforms.linux-x64"]
-checksum = "sha256:83aa4532d3e98350425d8b845ab89dda814dd81550cc7413d18242f8321d8b6c"
-url = "https://github.com/Latias94/merman/releases/download/v0.12.5/merman-cli-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/890823953"
+checksum = "sha256:7533fb2392f937e91654a2630dac7d5d700a66a6cf7ab28538be7a0507a2a741"
+url = "https://github.com/Latias94/merman/releases/download/v0.13.1/merman-cli-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/907738749"
 provenance = "github-attestations"
 
 [tools."github:Latias94/merman"."platforms.macos-arm64"]
-checksum = "sha256:f444e4981c4997f41d5296bcd048bfd5899aafd53aa9830832230544949f857e"
-url = "https://github.com/Latias94/merman/releases/download/v0.12.5/merman-cli-aarch64-apple-darwin.tar.xz"
-url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/890823717"
+checksum = "sha256:f1af834407d1862ff7d34d0688a2183eaf2979bd3dd4a6a8dcaa2c1bf3d670b3"
+url = "https://github.com/Latias94/merman/releases/download/v0.13.1/merman-cli-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/Latias94/merman/releases/assets/907738634"
 provenance = "github-attestations"
 
 [[tools."github:UsefulSoftwareCo/executor"]]
@@ -275,27 +275,27 @@ url = "https://github.com/mattt/mdexclude/releases/download/v0.1.0/mdexclude_0.1
 url_api = "https://api.github.com/repos/mattt/mdexclude/releases/assets/860587690"
 
 [[tools."github:noirbizarre/git-wipe"]]
-version = "0.9.0"
+version = "0.10.0"
 backend = "github:noirbizarre/git-wipe"
 specifiers = ["latest"]
 
 [tools."github:noirbizarre/git-wipe"."platforms.linux-arm64"]
-checksum = "sha256:ead91ac0e49cdf47d97c1139bea71b7c7539369b46a1ee9518d5e1456ee4dfc4"
+checksum = "sha256:26d84a0d27bd8c958d85439040ac74b569c48c68d635edc8c6011dc27d36ad4f"
 checksum_source = "mise-versions"
-url = "https://github.com/noirbizarre/git-wipe/releases/download/0.9.0/git-wipe_0.9.0_linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/812182079"
+url = "https://github.com/noirbizarre/git-wipe/releases/download/0.10.0/git-wipe_0.10.0_linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/912065077"
 
 [tools."github:noirbizarre/git-wipe"."platforms.linux-x64"]
-checksum = "sha256:c5b1320f704206b987a8ce373501bdbf8b314ef440c948aef096494432df8125"
+checksum = "sha256:5fc61c176989004230501b619d7ad7ecab8174e7ff919067836dd5e283d499c7"
 checksum_source = "mise-versions"
-url = "https://github.com/noirbizarre/git-wipe/releases/download/0.9.0/git-wipe_0.9.0_linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/812182010"
+url = "https://github.com/noirbizarre/git-wipe/releases/download/0.10.0/git-wipe_0.10.0_linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/912065009"
 
 [tools."github:noirbizarre/git-wipe"."platforms.macos-arm64"]
-checksum = "sha256:d50dc6c0715ff0b26e5cf94e43c9a1238c3db23f17dce749d728783b98523ab1"
+checksum = "sha256:3693a0cd98c2b5ce5803b29d5bf77b4ba43d4fa42a657500637e4e6ca1348c62"
 checksum_source = "mise-versions"
-url = "https://github.com/noirbizarre/git-wipe/releases/download/0.9.0/git-wipe_0.9.0_darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/812181902"
+url = "https://github.com/noirbizarre/git-wipe/releases/download/0.10.0/git-wipe_0.10.0_darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/noirbizarre/git-wipe/releases/assets/912064852"
 
 [[tools."github:sidwebworks/nit"]]
 version = "1.22.0"
