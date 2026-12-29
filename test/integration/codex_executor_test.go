@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -69,7 +70,28 @@ trusted_hash = "fixture-hash"
 		}
 	}
 	hooks := readPolicyLog(t, filepath.Join(home, ".codex", "hooks.json"))
-	if !strings.Contains(hooks, "rex __internal session-start --agent codex") || strings.Contains(hooks, "executor") {
-		t.Fatalf("Codex hooks must keep rex and drop the Executor warning:\n%s", hooks)
+	var configHooks struct {
+		Hooks map[string][]struct {
+			Hooks []struct {
+				Command, OnFailure string
+				Timeout            int
+				Async              bool
+			}
+		}
+	}
+	if err := json.Unmarshal([]byte(hooks), &configHooks); err != nil {
+		t.Fatal(err)
+	}
+	start := configHooks.Hooks["SessionStart"]
+	if len(start) != 1 || len(start[0].Hooks) != 1 || !strings.Contains(start[0].Hooks[0].Command, "rex __internal session-start --agent codex") {
+		t.Fatalf("expected only rex on startup:\n%s", hooks)
+	}
+	submit := configHooks.Hooks["UserPromptSubmit"]
+	if len(submit) != 1 || len(submit[0].Hooks) != 1 {
+		t.Fatalf("missing Executor prompt check:\n%s", hooks)
+	}
+	gate := submit[0].Hooks[0]
+	if !strings.Contains(gate.Command, "executor/scripts/check-codex.mjs") || gate.Timeout != 5 || gate.OnFailure != "block" || gate.Async {
+		t.Fatalf("expected synchronous blocking check with five-second limit: %+v", gate)
 	}
 }
