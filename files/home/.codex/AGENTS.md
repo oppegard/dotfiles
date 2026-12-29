@@ -26,6 +26,16 @@ Apply these rules to coding and non-coding tasks:
 
 When considering software consulting scenarios (best practices, methodologies, exercises) use the [Pivotal Alumni Codex](https://github.com/alumni-codex/alumni-codex.github.io) as a resource.
 
+## Mise
+
+Defer to using `mise` where possible if a project is already using it, or when introducing new tooling and a project doesn't already have a `mise`-like utility.
+
+Mise evolves quickly: check for the latest features and options at https://mise.jdx.dev/. Whenever possible, encode mise's own settings into its `config.toml` ([reference](https://mise.jdx.dev/configuration/settings.html)); reserve the use of `MISE_` env vars for special case override scenarios.
+
+### Mise Tasks
+
+Find tasks and their definitions with mise, not grep: `mise tasks ls --extended --hidden`. To look up one task: `run mise tasks info <name> --json`. Mise prints global task paths under `~`. Those paths may be symlinks, so resolve them with `realpath`.
+
 ## Task references
 
 Before starting work, read the relevant sections of [CODING_STANDARDS.md](CODING_STANDARDS.md) beside this global instructions file.
