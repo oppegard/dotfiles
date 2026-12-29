@@ -4,7 +4,6 @@
 Claude owns the login. This script never refreshes, stores or prints a token.
 """
 
-import enum
 import getpass
 import hashlib
 import http.client
@@ -17,22 +16,16 @@ import time
 
 URL = "http://localhost:4400/mcp"
 SECURITY = "/usr/bin/security"
-DEADLINE = 4  # Seconds. The hook timeout is 5, so there is time left to report the cause.
+DEADLINE_SECONDS = 4
 
-
-class Outcome(enum.Enum):
-    """The value is the recovery instruction. Every outcome except SUCCESS blocks the prompt."""
-
-    SUCCESS = ""
-    AUTH = "Run `claude` in a terminal, open /mcp, select executor and authenticate."
-    UNAVAILABLE = "Start it with: mise -C ~/.dotfiles run executor:run"
-    INVALID = "Check the executor entry in `claude mcp list` and the Executor server's logs."
+SIGN_IN = "Open /mcp in Claude Code, select executor and authenticate."
+START_SERVER = "Run `mise -C ~/.dotfiles run executor:run`."
+CHECK_CONFIG = "Check the executor entry in /mcp and the Executor server's logs."
 
 
 class Stop(Exception):
-    def __init__(self, outcome, detail):
-        self.outcome = outcome
-        self.detail = detail
+    def __init__(self, recovery, detail):
+        super().__init__(f"{detail} {recovery} Then send the prompt again.")
 
 
 class Deadline(Exception):
@@ -55,7 +48,7 @@ def require_configured_url():
     except (OSError, ValueError, KeyError, TypeError):
         url = None
     if url != URL:
-        raise Stop(Outcome.INVALID, f"Claude's user-level executor server is not set to {URL}.")
+        raise Stop(CHECK_CONFIG, f"Claude's user-level executor server is not set to {URL}.")
 
 
 def read_store():
@@ -66,7 +59,7 @@ def read_store():
             with open(path, "rb") as file:
                 return file.read()
         except FileNotFoundError:
-            raise Stop(Outcome.AUTH, "Claude has no stored login.") from None
+            raise Stop(SIGN_IN, "Claude has no stored login.") from None
 
     service = "Claude Code-credentials"
     if config_dir:
@@ -81,9 +74,9 @@ def read_store():
             check=False,
         )
     except Deadline:
-        raise Stop(Outcome.AUTH, "The macOS keychain did not answer in time.") from None
+        raise Stop(SIGN_IN, "The macOS keychain did not answer in time.") from None
     if result.returncode:
-        raise Stop(Outcome.AUTH, f"Claude's login is not readable in the macOS keychain (status {result.returncode}).")
+        raise Stop(SIGN_IN, f"Claude's login is not readable in the macOS keychain (status {result.returncode}).")
     return result.stdout
 
 
@@ -94,12 +87,11 @@ def read_login():
         if login.get("serverName") == "executor" and login.get("serverUrl") == URL and login.get("accessToken")
     ]
     if not logins:
-        raise Stop(Outcome.AUTH, "Claude is not signed in to Executor.")
+        raise Stop(SIGN_IN, "Claude is not signed in to Executor.")
     return max(logins, key=lambda login: login.get("expiresAt") or 0)
 
 
-def reaches_tools(token):
-    """Return False if Executor rejects the token."""
+def token_accepted(token):
     # http.client ignores proxy settings and does not follow redirects.
     connection = http.client.HTTPConnection("127.0.0.1", 4400)
     headers = {
@@ -116,7 +108,7 @@ def reaches_tools(token):
         if response.status != expected_status:
             if response.status in (401, 403):
                 raise Rejected
-            outcome = Outcome.UNAVAILABLE if response.status >= 500 else Outcome.INVALID
+            outcome = START_SERVER if response.status >= 500 else CHECK_CONFIG
             raise Stop(outcome, f"Executor answered {message['method']} with HTTP {response.status}.")
         return response, body
 
@@ -129,7 +121,9 @@ def reaches_tools(token):
 
     try:
         client = {"name": "check-executor", "version": "1"}
-        response, _ = call(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client})
+        response, server = call(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client})
+        if "tools" not in server["capabilities"]:
+            raise ValueError
         session = response.getheader("Mcp-Session-Id")
         if session:
             headers["Mcp-Session-Id"] = session
@@ -141,7 +135,7 @@ def reaches_tools(token):
     except Rejected:
         return False
     except OSError:
-        raise Stop(Outcome.UNAVAILABLE, f"Executor is not answering at {URL}.") from None
+        raise Stop(START_SERVER, f"Executor is not answering at {URL}.") from None
     finally:
         connection.close()
 
@@ -153,36 +147,31 @@ def check():
         while True:
             login = read_login()
             if login["accessToken"] != rejected:
-                if reaches_tools(login["accessToken"]):
+                if token_accepted(login["accessToken"]):
                     return
                 rejected = login["accessToken"]
             if not login.get("refreshToken"):
-                raise Stop(Outcome.AUTH, "Executor rejected Claude's login.")
+                raise Stop(SIGN_IN, "Executor rejected Claude's login.")
             time.sleep(0.2)  # Claude may be storing a refreshed token now.
     except Deadline:
         if rejected:
-            raise Stop(Outcome.AUTH, "Executor rejected Claude's login, and Claude did not refresh it in time.") from None
-        raise Stop(Outcome.UNAVAILABLE, f"Executor did not answer in time at {URL}.") from None
-
-
-def run():
-    try:
-        signal.signal(signal.SIGALRM, on_alarm)
-        signal.setitimer(signal.ITIMER_REAL, DEADLINE)
-        check()
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        return Outcome.SUCCESS, ""
-    except Stop as stop:
-        return stop.outcome, stop.detail
-    except Exception:  # Exception text can contain the token, so do not report it.
-        return Outcome.INVALID, "Executor or Claude's stored login returned unexpected data."
+            raise Stop(SIGN_IN, "Executor rejected Claude's login, and Claude did not refresh it in time.") from None
+        raise Stop(START_SERVER, f"Executor did not answer in time at {URL}.") from None
 
 
 def main():
-    outcome, detail = run()
-    if outcome is not Outcome.SUCCESS:
-        reason = f"{detail} {outcome.value} Then send the prompt again."
-        print(json.dumps({"decision": "block", "reason": reason}))
+    signal.signal(signal.SIGALRM, on_alarm)
+    signal.setitimer(signal.ITIMER_REAL, DEADLINE_SECONDS)
+    try:
+        check()
+        return
+    except Stop as stop:
+        reason = str(stop)
+    except Exception:  # Exception text can contain the token.
+        reason = f"Executor or Claude's stored login returned unexpected data. {CHECK_CONFIG}"
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    print(json.dumps({"decision": "block", "reason": reason}))
 
 
 main()

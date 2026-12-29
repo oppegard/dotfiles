@@ -24,18 +24,13 @@ func TestCodexExecutorMerge(t *testing.T) {
 	if err := os.Symlink(source, filepath.Join(home, ".dotfiles")); err != nil {
 		t.Fatal(err)
 	}
-	contents, err := os.ReadFile(filepath.Join(source, "files", "home", ".config", "mise", "config.toml"))
-	if err != nil {
+	config := filepath.Join(home, ".config", "mise")
+	if err := os.MkdirAll(config, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// Keep the real [dotfiles] table and leave out tools, hooks and services.
-	_, dotfiles, found := strings.Cut(string(contents), "\n[dotfiles]\n")
-	dotfiles, _, ended := strings.Cut(dotfiles, "\n[tools]\n")
-	if !found || !ended {
-		t.Fatal("global mise config has no [dotfiles] table before [tools]")
+	if err := os.Symlink(filepath.Join(source, "files", "home", ".config", "mise", "config.toml"), filepath.Join(config, "config.toml")); err != nil {
+		t.Fatal(err)
 	}
-	config := filepath.Join(home, ".config", "mise")
-	writePolicyFixture(t, filepath.Join(config, "config.toml"), "[settings]\nexperimental = true\n\n[dotfiles]\n"+dotfiles)
 	target := filepath.Join(home, ".codex", "config.toml")
 	before := `# Written by Codex.
 model = "fixture-model"

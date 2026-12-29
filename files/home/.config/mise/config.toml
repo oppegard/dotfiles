@@ -87,7 +87,7 @@ git_email = "mise@{hostname}"
 # rex skill setup writes its hook through this link; review its changes in Git.
 "~/.codex/hooks.json" = "~/.dotfiles/files/home/.codex/hooks.json"
 "~/.codex/pstack-models.md" = "~/.dotfiles/files/home/.codex/pstack-models.md"
-# Codex writes the rest of config.toml. Own only the keys that make Executor required.
+# Codex writes the rest of config.toml.
 "~/.codex/config.toml/executor" = { source = "~/.dotfiles/files/home/.codex/executor.toml", merge = true }
 
 "~/.docker/config.json" = "~/.dotfiles/files/home/.docker/config.json"

@@ -24,7 +24,6 @@ const (
 	staleToken = "fixture-stale-token"
 )
 
-// fakeExecutor follows the MCP exchange that the real server requires.
 type fakeExecutor struct {
 	mu       sync.Mutex
 	requests []string
@@ -101,8 +100,6 @@ type hookFixture struct {
 	http                *httptest.Server
 }
 
-// newHookFixture copies the hook and redirects its fixed port, security tool and
-// platform test. The keychain variant uses a stub, so both variants run on each OS.
 func newHookFixture(t *testing.T, keychain bool) *hookFixture {
 	t.Helper()
 	fixture := &hookFixture{home: t.TempDir(), server: &fakeExecutor{tokens: map[string]bool{}}}
@@ -164,15 +161,13 @@ func (fixture *hookFixture) login(t *testing.T, token string, refreshable bool) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Replace the store in one step, because the hook can read it at any time.
 	writePolicyFixture(t, fixture.store+".new", string(contents))
 	if err := os.Rename(fixture.store+".new", fixture.store); err != nil {
 		t.Fatal(err)
 	}
 }
 
-// run returns the block reason, or "" when the hook allows the prompt.
-func (fixture *hookFixture) run(t *testing.T) (string, time.Duration) {
+func (fixture *hookFixture) run(t *testing.T) (blockReason string, elapsed time.Duration) {
 	t.Helper()
 	cmd := exec.CommandContext(t.Context(), fixture.script)
 	cmd.Env = fixture.env
@@ -181,7 +176,7 @@ func (fixture *hookFixture) run(t *testing.T) (string, time.Duration) {
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	start := time.Now()
 	err := cmd.Run()
-	elapsed := time.Since(start)
+	elapsed = time.Since(start)
 	if err != nil || stderr.String() != "" {
 		t.Fatalf("hook must exit 0 with no stderr: %v\n%s", err, stderr.String())
 	}
@@ -262,7 +257,7 @@ func TestExecutorHookWaitsForClaudeToRefresh(t *testing.T) {
 }
 
 func TestExecutorHookBlocks(t *testing.T) {
-	const signIn, start, invalid = "authenticate", "executor:run", "claude mcp list"
+	const signIn, start, invalid = "authenticate", "executor:run", "Check the executor entry"
 	respond := func(on string, handler http.HandlerFunc) func(*testing.T, *hookFixture) {
 		return func(_ *testing.T, fixture *hookFixture) {
 			fixture.server.override = func(w http.ResponseWriter, r *http.Request, method string) bool {
@@ -276,8 +271,7 @@ func TestExecutorHookBlocks(t *testing.T) {
 	body := func(text string) http.HandlerFunc {
 		return func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, text) }
 	}
-	stall := func(w http.ResponseWriter, r *http.Request) {
-		// Send bytes slowly. A limit on each read would never expire.
+	trickleBytes := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", "1000")
 		for range 60 {
 			if _, err := fmt.Fprint(w, " "); err != nil {
@@ -312,7 +306,8 @@ func TestExecutorHookBlocks(t *testing.T) {
 		{"missing server configuration", invalid, func(t *testing.T, f *hookFixture) { writePolicyFixture(t, filepath.Join(f.home, ".claude.json"), "{}") }},
 		{"server down", start, func(_ *testing.T, f *hookFixture) { f.http.Close() }},
 		{"server error", start, respond("tools/list", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusBadGateway) })},
-		{"slow response", start, respond("tools/list", stall)},
+		{"slow response", start, respond("tools/list", trickleBytes)},
+		{"invalid handshake", invalid, respond("initialize", body(`{"jsonrpc":"2.0","id":1,"result":{}}`))},
 		{"malformed response", invalid, respond("tools/list", body("<html>"))},
 		{"empty response", invalid, respond("tools/list", body("{}"))},
 		{"JSON-RPC error", invalid, respond("tools/list", body(`{"jsonrpc":"2.0","id":2,"error":{"code":-1,"message":"fixture-error"}}`))},
