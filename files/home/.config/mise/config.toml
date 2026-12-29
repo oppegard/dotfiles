@@ -191,4 +191,4 @@ ref = "v1.22.0"
 [skills.writing-for-agents]
 source = "github:mattpocock/skills"
 path = "skills/productivity/writing-for-agents"
-ref = "main"
+version = "1"
