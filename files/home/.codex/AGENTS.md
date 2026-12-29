@@ -7,6 +7,7 @@
 - Keep reviews read-only unless I authorize a specific action.
 - Merge a PR only with my approval. Include the PR number in the final merge commit title, e.g. `feat(topic): descriptive (#7)`. Preserve the `(#<PR number>)` suffix when a skill or tool supplies or rewrites the title.
 - Write a plan and get my approval before you implement a change that changes a public API, schema, or data format; adds a migration; crosses a service or module boundary; removes existing behavior; or is hard to reverse. Make routine, reversible edits without a plan, such as a fix inside one module, tests, or docs.
+- Load the `mise` skill whenever the user mentions mise or before you use it. Prefer mise for new tooling when the project has no equivalent.
 - At session start, read every `AGENTS.md` from the working directory through the filesystem root. Skip any `AGENTS.md` that is the same file as a `CLAUDE.md` already loaded.
 - Ask me about material decisions that repository context does not resolve. Use your structured question tool if you have one. Proceed on low-risk choices.
 
@@ -25,16 +26,6 @@ Apply these rules to coding and non-coding tasks:
 ## Software Consulting
 
 When considering software consulting scenarios (best practices, methodologies, exercises) use the [Pivotal Alumni Codex](https://github.com/alumni-codex/alumni-codex.github.io) as a resource.
-
-## Mise
-
-Defer to using `mise` where possible if a project is already using it, or when introducing new tooling and a project doesn't already have a `mise`-like utility.
-
-Mise evolves quickly: check for the latest features and options at https://mise.jdx.dev/. Whenever possible, encode mise's own settings into its `config.toml` ([reference](https://mise.jdx.dev/configuration/settings.html)); reserve the use of `MISE_` env vars for special case override scenarios.
-
-### Mise Tasks
-
-Find tasks and their definitions with mise, not grep: `mise tasks ls --extended --hidden`. To look up one task: `run mise tasks info <name> --json`. Mise prints global task paths under `~`. Those paths may be symlinks, so resolve them with `realpath`.
 
 ## Task references
 

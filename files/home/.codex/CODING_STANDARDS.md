@@ -44,4 +44,4 @@ Use these tools when available:
 - Shell scripts: `shellcheck`.
 - GitHub: `gh`.
 - GitHub Actions: `jactionlint`.
-- mise: consult https://mise.jdx.dev/ for current documentation.
+- mise: Keep persistent settings in `config.toml`. Use `MISE_*` for temporary overrides. List hidden tasks with `mise tasks ls --extended --hidden`. Resolve global task symlinks with `realpath`.
