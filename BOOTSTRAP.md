@@ -519,7 +519,13 @@ Step 6 installs Homebrew, Homebrew Bash, and mise. Use Apple's Git for the first
   GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/oppegard/setup.git HEAD
   ```
 
-  Git should resolve both remotes to HTTPS and report `osxkeychain`. Git rewrites existing GitHub SSH URLs when it uses them. You can leave the stored remote URLs in place.
+  Git should resolve both remotes to HTTPS. You can leave existing SSH URLs in Git's remote configuration. The helper list should end with an empty value and then `osxkeychain`. The empty value clears the earlier helpers.
+
+  If you updated an existing checkout and the list still ends with `gh`, apply the macOS link. Then repeat the checks above.
+
+  ```sh
+  mise dotfiles apply '~/.config/gitconfig.macos'
+  ```
 
   If the helper is correct, check the token's expiration, owner, and repository permissions. To replace a stale token, open Keychain Access and find the `github.com` internet password for the affected account. [Update that entry](https://docs.github.com/en/get-started/git-basics/updating-credentials-from-the-macos-keychain), then repeat the private repository check. A successful `gh auth status` only verifies GitHub CLI.
 

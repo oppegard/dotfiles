@@ -62,16 +62,11 @@
 [user]
 	name = Glenn Oppegard
 	useConfigOnly = true
-	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG/QEpegNTctOFWufKj0bbDba+SvWYZ/0H1yw6nfsQ+k
 [rerere]
 	enabled = true
 	autoupdate = true
 [init]
 	defaultBranch = main
-[gpg]
-	format = ssh
-[gpg "ssh"]
-	program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
 [commit]
 	gpgsign = false
 [filter "lfs"]
@@ -87,6 +82,15 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !MISE_EXEC_AUTO_INSTALL=0 $HOME/.local/bin/mise exec --quiet gh -- gh auth git-credential
+# config.macos.toml links this file on macOS only. Keep it after the helpers above, which it replaces.
+[include]
+	path = ~/.config/gitconfig.macos
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
+[url "https://gist.github.com/"]
+	insteadOf = git@gist.github.com:
+	insteadOf = ssh://git@gist.github.com/
 [wipe]
     minage = 21d
     protected = develop
