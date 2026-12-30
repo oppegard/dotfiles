@@ -46,18 +46,23 @@ printf 'MISE_ENV=%s MISE_AUTO_ENV=%s\n' "$MISE_ENV" "$MISE_AUTO_ENV"
 
 ### 4. Save a GitHub token in macOS Keychain
 
-- [ ] [Create a fine-grained personal access token](https://github.com/settings/personal-access-tokens/new?name=Git+on+Mac&target_name=oppegard&expires_in=90&contents=write). Name it for this Mac and set an expiration date.
+Git shares one Keychain entry across repositories on `github.com`. A classic personal access token (PAT) with the `repo` scope grants broad access to your personal repositories and those you can access in organizations that allow it. Leave `credential.useHttpPath` unset so Git reuses the token across repositories.
 
-| Setting | Value |
+- [ ] Check each work organization's [token policy](https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/setting-a-personal-access-token-policy-for-your-organization). If an organization blocks classic PATs, [configure separate credentials](https://docs.github.com/en/account-and-profile/how-tos/account-management/managing-multiple-accounts) for that organization.
+- [ ] [Create a classic PAT](https://github.com/settings/tokens/new) as `oppegard`. Name it for this Mac. Choose an expiration date within each organization's lifetime limit. Select only the [scopes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps) you need.
+
+| Scope | When to select it |
 | --- | --- |
-| Resource owner | `oppegard` |
-| Repository access | **Only select repositories**. Choose `dotfiles` and `setup`. |
-| Contents | **Read and write**. Setup pushes to both repositories. |
-| Workflows | Grant write access only if you edit GitHub Actions workflows. |
+| `repo` | Required to clone and push private repositories, including `oppegard/setup`. |
+| `workflow` | You push changes to GitHub Actions workflows. |
+| `read:packages` | You also use this token to download private GitHub Packages. |
+| `gist` | You create or update Gists. |
 
-A fine-grained token covers one owner. For work repositories, check the organization's [token policy](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) and [configure separate credentials](https://docs.github.com/en/account-and-profile/how-tos/account-management/managing-multiple-accounts) if needed.
+*NOTE:* Additional scopes aren't appropriate for this PAT because it's intended strictly for `git` cli usage.
 
-- [ ] Select **Generate token**. Run the command below and enter your GitHub username. Paste the token only at Git's password prompt. Keep it out of commands and files.
+- [ ] Select **Generate token** and copy the token. Keep it out of shell commands and files.
+- [ ] If a work organization uses SSO, open [Tokens (classic)](https://github.com/settings/tokens). Next to the token, select **Configure SSO**, then **Authorize** for each organization. If the option is missing, [sign in through the organization's identity provider](https://docs.github.com/en/authentication/authenticating-with-single-sign-on/authorizing-a-personal-access-token-for-use-with-single-sign-on) first.
+- [ ] Run the command below. Enter `oppegard` as the username. Paste the PAT at the password prompt. If Git uses an old token without prompting, [update the Keychain entry](#git-cannot-read-the-private-repository).
 
 ```sh
 git -c credential.helper= -c credential.helper=osxkeychain \
@@ -263,11 +268,13 @@ git -C "$HOME/src/dotfiles" status --short
 
 ### Switch an existing Mac to Keychain
 
-[Save the token](#4-save-a-github-token-in-macos-keychain). Once your linked checkout includes [the Keychain settings](files/home/.config/gitconfig.macos), apply the macOS link and run the checks below. Git rewrites GitHub and Gist SSH URLs to HTTPS without changing stored remotes. Commits stay unsigned by default.
+If you already use a classic PAT for GitHub in Keychain, keep it. Otherwise, [save the token](#4-save-a-github-token-in-macos-keychain). Once your linked checkout includes [the Keychain settings](files/home/.config/gitconfig.macos), apply the macOS link and run the checks below. Git rewrites GitHub and Gist SSH URLs to HTTPS without changing stored remotes.
 
 ```sh
 mise dotfiles apply '~/.config/gitconfig.macos'
 ```
+
+Leave the 1Password SSH agent enabled if you use it for other hosts. [The SSH configuration](files/home/.ssh/config) still points to that agent. GitHub HTTPS transfers bypass SSH. Git leaves commits unsigned by default.
 
 ### Verify GitHub access
 
@@ -277,6 +284,14 @@ GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/oppegard/setup.git HEAD
 ```
 
 Expect `osxkeychain`, then a commit ID and `HEAD`. If either check fails, [inspect the helper and token](#git-cannot-read-the-private-repository). A successful `gh auth status` verifies only the CLI login.
+
+For each work organization, replace `ORG/PRIVATE_REPO` with a private repository you can read. Run the check without prompts.
+
+```sh
+GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code https://github.com/ORG/PRIVATE_REPO.git HEAD
+```
+
+A commit ID and `HEAD` confirm read access. If only one organization fails, check its SSO authorization and classic PAT policy before replacing the token.
 
 ## Troubleshooting
 
@@ -289,7 +304,7 @@ git config --show-origin --get-all credential.https://github.com.helper
 
 - If the dotfiles URL still uses SSH, check that `~/.gitconfig` points to the [managed Git config](files/home/.gitconfig).
 - If the helper list ends with `gh`, [apply the macOS link](#switch-an-existing-mac-to-keychain). An empty entry followed by `osxkeychain` clears earlier helpers and selects Keychain.
-- If Git uses Keychain, check the token's owner, expiration and repository permissions. In Keychain Access, find the `github.com` internet password for the affected account. [Update the entry](https://docs.github.com/en/get-started/git-basics/updating-credentials-from-the-macos-keychain) and [verify access](#verify-github-access) again.
+- If Git uses Keychain, check the token's expiration and `repo` scope. To replace a stale token, open Keychain Access and find the `github.com` internet password for `oppegard`. [Update the entry](https://docs.github.com/en/get-started/git-basics/updating-credentials-from-the-macos-keychain) and [verify access](#verify-github-access) again.
 
 ### Mise cannot find the profile or macOS tasks
 
