@@ -58,6 +58,8 @@ Git shares one Keychain entry across repositories on `github.com`. A classic per
 | `read:packages` | You also use this token to download private GitHub Packages. |
 | `gist` | You create or update Gists. |
 
+*NOTE:* Additional scopes aren't appropriate for this PAT because it's intended strictly for `git` cli usage.
+
 - [ ] Select **Generate token** and copy the token. Keep it out of shell commands and files.
 - [ ] If a work organization uses SSO, open [Tokens (classic)](https://github.com/settings/tokens). Next to the token, select **Configure SSO**, then **Authorize** for each organization. If the option is missing, [sign in through the organization's identity provider](https://docs.github.com/en/authentication/authenticating-with-single-sign-on/authorizing-a-personal-access-token-for-use-with-single-sign-on) first.
 - [ ] Run the command below. Enter `oppegard` as the username. Paste the PAT at the password prompt. If Git uses an old token without prompting, [update the Keychain entry](#git-cannot-read-the-private-repository).
