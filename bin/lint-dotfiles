@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+home_with_checkout="$(mktemp -d)"
+trap 'rm -rf "$home_with_checkout"' EXIT
+
+ln -s "$repo" "$home_with_checkout/.dotfiles"
+cd "$home_with_checkout"
+
+status=0
+for platform in macos linux; do
+	if ! output="$(env -i PATH="$PATH" HOME="$home_with_checkout" NO_COLOR=1 \
+		MISE_CONFIG_DIR="$repo/files/home/.config/mise" \
+		MISE_TRUSTED_CONFIG_PATHS="$repo" \
+		MISE_AUTO_ENV=false MISE_ENV="$platform,home" MISE_YES=1 \
+		mise dotfiles status 2>&1 >/dev/null)"; then
+		printf 'mise dotfile declarations failed for %s:\n%s\n' "$platform" "$output" >&2
+		status=1
+	fi
+done
+exit "$status"

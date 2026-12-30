@@ -17,6 +17,13 @@ steps {
   ["check_case_conflict"] = Builtins.check_case_conflict
   ["check_executables_have_shebangs"] = Builtins.check_executables_have_shebangs
   ["check_merge_conflict"] = Builtins.check_merge_conflict
+  ["dotfiles"] {
+    glob = List("files/**", "Brewfile")
+    check = new CommandSpec {
+      command = "bin/lint-dotfiles"
+      effect = "read"
+    }
+  }
   ["go_fmt"] = Builtins.go_fmt
   ["go_vet"] = Builtins.go_vet
   ["hk_validate"] = Builtins.hk_validate
