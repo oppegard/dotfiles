@@ -40,6 +40,7 @@ esac
 `
 
 func TestBetterDisplayImportLifecycle(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, statuses, wantOutput, wantLog string
 		wantExit                            int
@@ -77,6 +78,7 @@ func TestBetterDisplayImportLifecycle(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			temp := t.TempDir()
 			bin := filepath.Join(temp, "stubs")
 			repo := filepath.Join(temp, "repo")
