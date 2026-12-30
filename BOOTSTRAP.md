@@ -44,11 +44,7 @@ This guide was checked on 2026-09-17 against this repository and mise 2026.9.10.
 
   **Confidence: Lower confidence.** Homebrew Bundle and `mas` document the App Store account requirement, but a new-account Clocker installation was not tested here.
 
-- [ ] Install the 1Password desktop application from 1Password or the Mac App Store, sign in, and make the SSH key items available.
-
-  The Brewfile installs `1password-cli`, not the 1Password desktop application. SSH uses the 1Password SSH agent for authentication. Git leaves commits unsigned by default. Use `git commit -S` to sign a commit with 1Password.
-
-  **Confidence: Lower confidence.** The repository paths were verified, but the current 1Password first-run UI was not exercised.
+- [ ] If other SSH hosts require the 1Password SSH agent, install the desktop app and enable its agent. If you need the separate work key, restore it securely to `~/.ssh/memex_id_ed25519` with mode `600`. GitHub access uses HTTPS. Git leaves commits unsigned by default.
 
 ### 2. Install Apple's command-line tools
 
@@ -69,45 +65,35 @@ This guide was checked on 2026-09-17 against this repository and mise 2026.9.10.
 
 ### 3. Defer tool installation until after cloning
 
-Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in Step 6. Continue with SSH access and cloning first; Apple's command-line tools from Step 2 provide Git for the clone.
+Step 6 installs Homebrew, Homebrew Bash, and mise. Use Apple's Git for the first clone.
 
-### 4. Restore the SSH key needed for GitHub
+### 4. Save a GitHub token in macOS Keychain
 
-- [ ] Create the SSH directory with private permissions:
+- [ ] [Create a fine-grained personal access token](https://github.com/settings/personal-access-tokens/new?name=Git+on+Mac&target_name=oppegard&expires_in=90&contents=write). Use a name that identifies the Mac and set an expiration date.
 
-  ```sh
-  install -d -m 700 "$HOME/.ssh"
-  ```
+  Select **oppegard** as the resource owner. Under **Only select repositories**, choose **dotfiles** and **setup**. Give **Contents** read and write access. Setup pushes to both repositories. Add **Workflows** write access only if you edit GitHub Actions workflow files.
 
-- [ ] Securely restore `id_ed25519` from 1Password to `~/.ssh/id_ed25519`.
+  This token covers one owner. For work repositories, check the organization's [token policy and approval requirements](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) before you choose a token.
 
-  If the work-only `memex_id_ed25519` key is needed on this Mac, restore it to `~/.ssh/memex_id_ed25519` too. Each file must contain its original OpenSSH private-key block, beginning with `-----BEGIN OPENSSH PRIVATE KEY-----`. Do not create an empty placeholder and do not paste a private key into a shell command, shell history, this repository, or this document.
-
-- [ ] Set and verify private-key permissions:
+- [ ] Select **Generate token**. Run this command in Terminal. Enter your GitHub username when Git asks. Paste the token only at the password prompt. Keep it out of shell commands and files.
 
   ```sh
-  chmod 600 "$HOME/.ssh/id_ed25519"
-  ssh-keygen -y -f "$HOME/.ssh/id_ed25519" >/dev/null
+  git -c credential.helper= -c credential.helper=osxkeychain \
+    ls-remote https://github.com/oppegard/setup.git HEAD
   ```
 
-  On a work Mac with the additional key:
+  The first option clears the helper list for this command. The second selects Keychain. Git saves the token after GitHub accepts it.
+
+- [ ] Confirm that Git can read the private repository without a prompt.
 
   ```sh
-  chmod 600 "$HOME/.ssh/memex_id_ed25519"
-  ssh-keygen -y -f "$HOME/.ssh/memex_id_ed25519" >/dev/null
+  GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper=osxkeychain \
+    ls-remote https://github.com/oppegard/setup.git HEAD
   ```
 
-- [ ] Verify GitHub SSH authentication:
+  Both commands should print a commit ID and `HEAD`. A public clone can succeed without a token.
 
-  ```sh
-  ssh -o BatchMode=yes -T git@github.com
-  ```
-
-  GitHub normally prints a successful-authentication greeting but exits with status 1 because it does not provide shell access.
-
-  Do not manually create `~/.ssh/config` for this bootstrap. Mise will link the repository-owned version during dotfile application.
-
-  **Confidence: Repository-verified.** The key names come from this repository's README, and the dotfiles remote is SSH. Key retrieval from 1Password and authentication from a newly installed Mac were not repeated here.
+  **Confidence: Lower confidence.** Both Apple Git and Homebrew Git provide the helper on the test Mac. This check did not create a token or change Keychain.
 
 ### 5. Clone this repository at its required path
 
@@ -115,16 +101,16 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
 
   ```sh
   mkdir -p "$HOME/src"
-  git clone git@github.com:oppegard/dotfiles.git "$HOME/src/dotfiles"
+  git clone https://github.com/oppegard/dotfiles.git "$HOME/src/dotfiles"
   cd "$HOME/src/dotfiles"
   git remote -v
   ```
 
-  Both fetch and push URLs should use `git@github.com`, not HTTPS.
+  Both URLs should be `https://github.com/oppegard/dotfiles.git`.
 
   Do not create `~/.dotfiles`; `./bin/dotf run` will create it as a symlink to this checkout.
 
-  **Confidence: Repository-verified.** The current origin and all hard-coded checkout sources were verified. A second clone was not made from GitHub.
+  **Confidence: Repository-verified.** The clone command sets the HTTPS origin.
 
 ### 6. Bootstrap Homebrew, Bash, and mise
 
@@ -204,17 +190,17 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
 
   The repository declares a home variant for `~/.codex/rules/default.rules`, but that variant is not present in the current history tree. Do not assume it will be restored. See troubleshooting below.
 
-- [ ] Adopt the private history over SSH and apply only dotfiles:
+- [ ] Adopt the private history over HTTPS and apply only dotfiles. Pass the helper to Git for this command because mise has yet to install the managed configuration.
 
   ```sh
-  mise -C "$HOME/src/dotfiles/files/home/.config/mise" bootstrap \
-    --adopt git@github.com:oppegard/setup.git \
-    --only dotfiles
+  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.https://github.com.helper \
+    GIT_CONFIG_VALUE_0=osxkeychain \
+    mise -C "$HOME/src/dotfiles/files/home/.config/mise" bootstrap \
+      --adopt https://github.com/oppegard/setup.git \
+      --only dotfiles
   ```
 
-  Review the proposed files before confirming. On a truly clean Mac the tracked targets should be absent. If mise reports a conflict, stop and inspect it; do not add `--replace-history` or `--force-dotfiles` as a shortcut.
-
-  SSH is needed for this initial adoption because `gh` is not installed until `setup.sh` runs, and the managed Git credential helper is not yet guaranteed to be present. Step 13 switches ongoing history synchronization to HTTPS through `gh`.
+  Review the proposed files before confirming. On a clean Mac the tracked targets should be absent. If mise reports a conflict, stop and inspect it. Avoid `--replace-history` and `--force-dotfiles` unless you intend to overwrite files.
 
 - [ ] Verify the rendered profile, history origin, paths, and dotfile state:
 
@@ -225,9 +211,9 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
   mise -C "$HOME/src/dotfiles/files/home/.config/mise" bootstrap dotfiles status
   ```
 
-  The origin should be `git@github.com:oppegard/setup.git`, and the status should show the selected tracked paths plus repository-managed symlinks and templates. Do not print the contents of tracked AWS, Claude, or Codex files merely to verify that they exist.
+  The origin should be `https://github.com/oppegard/setup.git`, and the status should show the selected tracked paths plus repository-managed symlinks and templates. Do not print the contents of tracked AWS, Claude, or Codex files merely to verify that they exist.
 
-  **Confidence: Mixed.** A synthetic profile-scoped tracked file was published to a local bare Git repository and successfully restored into separate isolated mise config/state directories using `bootstrap --adopt ... --only dotfiles`. The real private GitHub history, its SSH authorization, and a fresh macOS home directory were not used for that test.
+  **Confidence: Mixed.** A synthetic profile-scoped tracked file was published to a local bare Git repository and successfully restored into separate isolated mise config/state directories using `bootstrap --adopt ... --only dotfiles`. The real private GitHub history, its Keychain credential, and a fresh macOS home directory were not used for that test.
 
 ### 9. Create the intentionally machine-local Git identity file
 
@@ -306,7 +292,7 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
 
   The script performs these phases:
 
-  1. Pulls the latest dotfiles commit over SSH.
+  1. Pushes local dotfiles commits and pulls updates over HTTPS.
   2. Installs mise-managed Gum from the committed lockfile for setup output.
   3. Reapplies mise bootstrap with `--locked`, including dotfiles, the history watcher, privileged files, macOS defaults, the login shell, and tools.
   4. Upgrades system packages and prunes unused mise-managed tools.
@@ -344,25 +330,23 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
 
   **Confidence: Repository-verified.** The startup chain and desired login shell were inspected. The account's login shell was not changed during this review.
 
-### 13. Switch history sync to HTTPS and restart the watcher
+### 13. Verify Keychain access and restart the history watcher
 
-- [ ] Authenticate the installed GitHub CLI for HTTPS. If `gh auth status` already shows the intended account and HTTPS Git operations, skip the login command:
+- [ ] Check the managed helper before you enable automatic sync.
 
   ```sh
-  mise -C "$HOME/src/dotfiles/files/home/.config/mise" exec gh -- \
-    gh auth login --hostname github.com --git-protocol https --web
-  gh auth status
+  git config --get-urlmatch credential.helper https://github.com/oppegard/setup.git
+  GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/oppegard/setup.git HEAD
   ```
 
-- [ ] Confirm the managed credential helper can read the private history repository, then reconnect its machine-local origin. Review mise's preview before confirming; keep branch `main` and automatic `sync` mode:
+  Expect `osxkeychain`, then a commit ID and `HEAD`. If either check fails, stop and see [GitHub authentication troubleshooting](#github-authentication-fails-after-dotfiles-are-applied).
+
+- [ ] Review pending changes before you enable sync. Sync can publish pending checkpoints. Confirm the HTTPS origin, branch `main`, and automatic `sync` mode in the preview.
 
   ```sh
-  GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/oppegard/setup.git HEAD
   mise -C "$HOME/src/dotfiles/files/home/.config/mise" bootstrap dotfiles origin set \
     https://github.com/oppegard/setup.git --branch main --sync sync
   ```
-
-  Mise uses Git's checked-in `gh auth git-credential` helper for this HTTPS origin. Do not run `gh auth setup-git`: it can replace the stable helper with a path tied to one mise-managed `gh` installation. The dotfiles checkout remains on its separate SSH remote.
 
 - [ ] Ensure the service is applied, then restart its process so it reads the new origin:
 
@@ -376,9 +360,9 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
 
   `dotfiles status` should report automatic capture as running and watching this store. The history origin should be `https://github.com/oppegard/setup.git`, and the sync status should have no error.
 
-  Reconnecting in `sync` mode can publish pending checkpoints. Do not run `mise dot sync` merely as a health check: it may publish local tracked-file changes. Use status first and inspect anything pending.
+  Use status for health checks. Running `mise dot sync` can publish local changes.
 
-  **Confidence: Mixed.** HTTPS access and the origin switch were verified on the reviewed Mac. A fresh-Mac sign-in and adoption were not exercised here.
+  **Confidence: Mixed.** The origin command was checked on the test Mac. A fresh sign-in and adoption with Keychain remain untested.
 
 ### 14. Verify convergence and repository cleanliness
 
@@ -405,7 +389,6 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
   - BetterDisplay synchronization and its login-item setting.
   - Clocker's App Store installation, requested calendars, and login item.
   - SoundSource's audio component and login item.
-  - 1Password's SSH agent and, if you use `git commit -S`, the signing prompt.
   - Rectangle Pro, LinearMouse, Ghostty, and other applications whose settings or permissions are machine-specific.
 
   A logout or restart is the simplest way to activate the new login shell and macOS settings that require application or session restarts.
@@ -413,6 +396,8 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
   **Confidence: Lower confidence.** These application flows and macOS permission labels change between releases and were not reset and replayed.
 
 ### 16. Authenticate optional CLIs and services
+
+- [ ] If you use GitHub CLI, run `gh auth status`. If you need to sign in, run `gh auth login --hostname github.com --git-protocol https --web`. Decline the prompt to authenticate Git. Skip `gh auth setup-git` because it replaces the managed helper.
 
 - [ ] On a work Mac, authenticate AWS, Drafthouse, Claude, Codex, and other services as needed. Mise history restores configuration files, not active login sessions, keychain items, browser sessions, or short-lived credentials.
 
@@ -530,14 +515,13 @@ Homebrew, Homebrew Bash, and mise are installed together by `./bin/dotf run` in 
   ```sh
   git -C "$HOME/src/dotfiles" remote get-url origin
   mise -C "$HOME/src/dotfiles/files/home/.config/mise" bootstrap dotfiles origin
-  gh auth status
-  "$HOME/src/dotfiles/bin/check-gh-credential-helper"
+  git config --show-origin --get-all credential.https://github.com.helper
   GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/oppegard/setup.git HEAD
   ```
 
-  The dotfiles checkout remains on SSH. After Step 13, the setup-history origin should be HTTPS so its background sync uses the managed `gh` credential helper. If it is still SSH, repeat Step 13 after verifying HTTPS access.
+  Git should resolve both remotes to HTTPS and report `osxkeychain`. Git rewrites existing GitHub SSH URLs when it uses them. You can leave the stored remote URLs in place.
 
-  **Confidence: Verified here.** The managed helper and private-repository HTTPS access were checked on the reviewed Mac.
+  If the helper is correct, check the token's expiration, owner, and repository permissions. To replace a stale token, open Keychain Access and find the `github.com` internet password for the affected account. [Update that entry](https://docs.github.com/en/get-started/git-basics/updating-credentials-from-the-macos-keychain), then repeat the private repository check. A successful `gh auth status` only verifies GitHub CLI.
 
 ## Upstream references
 
