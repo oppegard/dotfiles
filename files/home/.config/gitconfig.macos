@@ -1,0 +1,7 @@
+# The empty helper clears every helper that Git read earlier.
+[credential "https://github.com"]
+	helper =
+	helper = osxkeychain
+[credential "https://gist.github.com"]
+	helper =
+	helper = osxkeychain

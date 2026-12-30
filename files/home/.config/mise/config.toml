@@ -152,10 +152,7 @@ variants = [
 arbitre = "3"
 age = "1"
 bun = "1"
-gh = {
-  version = "2",
-  postinstall = '"$HOME/.dotfiles/bin/check-gh-credential-helper"'
-}
+gh = "2"
 git-lfs = "3"
 go = "latest"
 gum = "2"
