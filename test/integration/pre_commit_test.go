@@ -36,6 +36,7 @@ func TestPreCommitRejectsSecret(t *testing.T) {
 		"MISE_DATA_DIR=" + filepath.Join(temp, "mise-data"),
 		"MISE_CACHE_DIR=" + filepath.Join(temp, "mise-cache"),
 		"MISE_YES=1",
+		"MISE_ENABLE_TOOLS=hk,betterleaks",
 		"GIT_CONFIG_NOSYSTEM=1",
 		"GIT_CONFIG_GLOBAL=/dev/null",
 		"GIT_TERMINAL_PROMPT=0",
