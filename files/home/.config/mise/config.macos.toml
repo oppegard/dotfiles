@@ -182,13 +182,26 @@ description = "Exclude directories from Spotlight and fail on unlisted exclusion
 env.SPOTLIGHT_EXCLUDES = """
 {{ env.HOME }}/.claude
 {{ env.HOME }}/.codex
+{{ env.HOME }}/.cursor
+{{ env.HOME }}/.grok
+{{ env.HOME }}/.grokbot
+{{ env.HOME }}/.t3
+{{ env.HOME }}/Library/Application Support/Claude
+{{ env.HOME }}/Library/Application Support/Codex
+{{ env.HOME }}/Library/Application Support/Cursor
+{{ env.HOME }}/Library/Application Support/Grok Bot
+{{ env.HOME }}/Library/Application Support/t3code-v2
+{{ env.HOME }}/Library/Caches
 {{ env.HOME }}/src
 """
 run = '''
-for dir in $SPOTLIGHT_EXCLUDES; do
+while IFS= read -r dir; do
+  [ -n "$dir" ] || continue
   mkdir -p "$dir"
   mdexclude add "$dir"
-done
+done <<EOF
+$SPOTLIGHT_EXCLUDES
+EOF
 excluded="$(mdexclude list)"
 if echo "$excluded" | grep -vxF "$SPOTLIGHT_EXCLUDES"; then
   echo "Spotlight excludes the directories above, but SPOTLIGHT_EXCLUDES does not list them." >&2
