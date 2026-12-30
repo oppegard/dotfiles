@@ -150,6 +150,7 @@ value = []
 
 [dotfiles]
 "~/.config/borders/bordersrc" = "~/.dotfiles/files/home/.config/borders/bordersrc"
+"~/.config/gitconfig.macos" = "~/.dotfiles/files/home/.config/gitconfig.macos"
 "~/.config/karabiner/assets/complex_modifications/app-launchers.json" = {
   source = "~/.dotfiles/files/home/.config/karabiner/assets/complex_modifications/app-launchers.json",
   mode = "symlink"
