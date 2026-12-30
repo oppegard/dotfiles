@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+#MISE description="Run the full integration suite in a disposable macOS VM"
+#MISE tools.tart={ version = "2.43.0", os = ["macos/arm64"] }
+#MISE env.TART_NO_AUTO_PRUNE="1"
+
+set -euo pipefail
+
+if [[ "$(uname -sm)" != "Darwin arm64" ]]; then
+	echo "test:integration:vm needs an Apple silicon Mac" >&2
+	exit 1
+fi
+
+base=ghcr.io/cirruslabs/macos-tahoe-base:latest
+mise_version=$(mise --version | cut -d' ' -f1)
+hash=$({
+	echo "$base $mise_version"
+	cat Brewfile mise.toml mise.lock go.mod "$0"
+} | shasum -a 256 | cut -c1-12)
+golden=dotfiles-golden-$hash
+id=$(date +%s)-$$
+vm=
+
+log() { echo "test:integration:vm: $*" >&2; }
+
+cleanup() {
+	if [[ -n "$vm" ]]; then
+		tart stop --timeout 0 "$vm" &>/dev/null || true
+		tart delete "$vm" &>/dev/null || true
+	fi
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Runs in the background so that a signal reaches the traps above at once.
+step() {
+	local name=$1 start=$SECONDS
+	shift
+	"$@" &
+	wait $!
+	log "$name took $((SECONDS - start))s"
+}
+
+wait_for_agent() {
+	for _ in {1..240}; do
+		tart exec "$vm" true &>/dev/null && return
+		if ! kill -0 "$vm_pid" 2>/dev/null; then
+			log "$vm stopped during boot"
+			return 1
+		fi
+		sleep 0.25
+	done
+	log "$vm did not boot"
+	return 1
+}
+
+copy_tree() {
+	git ls-files -z -co --exclude-standard |
+		while IFS= read -r -d '' file; do
+			if [[ -e "$file" || -L "$file" ]]; then printf '%s\0' "$file"; fi
+		done |
+		COPYFILE_DISABLE=1 tar --null --no-recursion -T - -cf - |
+		tart exec -i "$vm" bash -c 'set -e
+			rm -rf ~/dotfiles && mkdir ~/dotfiles && cd ~/dotfiles
+			tar -xf -
+			git init -q && git add -A
+			git -c user.name=vm -c user.email=vm@localhost commit -qm "working tree"'
+}
+
+guest() {
+	tart exec -i "$vm" bash -s -- "$1" "$mise_version" <<'GUEST'
+set -euo pipefail
+export PATH=$HOME/.local/bin:/opt/homebrew/bin:$PATH
+export DOTFILES_INTEGRATION_DISPOSABLE=1 MISE_ENV=home MISE_SYSTEM_PACKAGES_MANAGERS=brew MISE_YES=1
+export MISE_DATA_DIR=$HOME/.local/share/mise MISE_CACHE_DIR=$HOME/.cache/mise
+export HOMEBREW_NO_AUTO_UPDATE=1 NONINTERACTIVE=1
+cd ~/dotfiles
+case $1 in
+	provision)
+		if [[ "$(mise --version 2>/dev/null | cut -d' ' -f1)" != "$2" ]]; then
+			curl -fsSL https://mise.run | MISE_VERSION=v$2 sh
+		fi
+		mise trust -q
+		mise install
+		HOMEBREW_BUNDLE_CASK_SKIP=$(brew bundle list --cask --file=Brewfile) brew bundle install --file=Brewfile --no-upgrade
+		;;
+	test) mise run test:integration ;;
+esac
+GUEST
+}
+
+prepare() {
+	tart clone "$1" "$vm"
+	tart run "$vm" --no-graphics >/dev/null &
+	vm_pid=$!
+	step boot wait_for_agent
+	step copy copy_tree
+	step provision guest provision
+}
+
+# tart stop cuts power, so the golden VM shuts down from inside to keep its disk whole.
+shut_down() {
+	tart exec "$vm" sudo /sbin/shutdown -h now &>/dev/null || true
+	for _ in {1..240}; do
+		kill -0 "$vm_pid" 2>/dev/null || return 0
+		sleep 0.25
+	done
+	log "$vm did not shut down"
+	return 1
+}
+
+another_run_built_golden() { tart get "$golden" >/dev/null; }
+
+if ! tart get "$golden" &>/dev/null; then
+	vm=dotfiles-build-$hash-$id
+	log "building $golden"
+	prepare "$base"
+	shut_down
+	if tart rename "$vm" "$golden" 2>/dev/null; then vm=; else another_run_built_golden; fi
+	for old in $(tart list --source local --quiet); do
+		if [[ "$old" == dotfiles-golden-* && "$old" != "$golden" ]]; then tart delete "$old" 2>/dev/null || true; fi
+	done
+	cleanup
+fi
+
+vm=dotfiles-run-$id
+log "testing in $vm, cloned from $golden"
+prepare "$golden"
+step test guest test
