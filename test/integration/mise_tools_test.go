@@ -211,6 +211,7 @@ func requireText(t *testing.T, text string, wants ...string) {
 }
 
 func TestMiseToolUpdate(t *testing.T) {
+	t.Parallel()
 	ruby, gems := parserRuntime(t)
 	oldBackend, newBackend := "aqua:owner/widget", "github:owner/widget"
 	old := toolLock("widget", "1.0.0", oldBackend, "latest")
@@ -219,6 +220,7 @@ func TestMiseToolUpdate(t *testing.T) {
 	aged := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"1.1.0"})
 	fresh := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"1.2.0"})
 	t.Run("native-profile-candidates", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		gum := toolLock("gum", "2.0.2", "aqua:charmbracelet/gum", "latest")
 		before := old + gum
@@ -240,6 +242,7 @@ func TestMiseToolUpdate(t *testing.T) {
 		}
 	})
 	t.Run("profile-name-collision", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		profile := toolChanges("@PROFILE_LOCK@", "widget", newBackend, []string{"1.0.0"}, []string{"9.0.0"})
 		joined := func(main string) string {
@@ -256,6 +259,7 @@ func TestMiseToolUpdate(t *testing.T) {
 		}
 	})
 	t.Run("missing-candidate-lockfile", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		missingLock := strings.ReplaceAll(aged, `"lockfile":"@MAIN_LOCK@",`, "")
 		f.states(t, "project", old, migrated, adopted, missingLock, fresh)
@@ -269,6 +273,7 @@ func TestMiseToolUpdate(t *testing.T) {
 		}
 	})
 	t.Run("unlocked-main-candidates", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		unlocked := toolChanges("@MAIN_LOCK@", "widget", newBackend, []string{}, []string{"1.1.0"})
 		unknown := toolChanges("@MAIN_LOCK@", "unlocked", "core:unlocked", []string{}, []string{"2.0.0"})
@@ -284,6 +289,7 @@ func TestMiseToolUpdate(t *testing.T) {
 		}
 	})
 	t.Run("backend-only-both-scopes-repeat", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		for _, scope := range []string{"project", "global"} {
 			f.states(t, scope, old, migrated, migrated, "[]", "[]")
@@ -323,6 +329,7 @@ commit = "abc"
 checksum = "original"
 `
 	t.Run("nit-bump-preserves-skills", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		path := filepath.Join(f.repo, "files/home/.config/mise/mise.lock")
 		const nit = "github:sidwebworks/nit"
@@ -347,6 +354,7 @@ checksum = "original"
 		{"changed", "global", skill, skill, strings.Replace(skill, "original", "changed", 1)},
 	} {
 		t.Run("skill-drift/"+tc.name, func(t *testing.T) {
+			t.Parallel()
 			f := newToolUpdateFixture(t, ruby, gems)
 			f.states(t, tc.scope, old+tc.before, migrated+tc.migration, adopted+tc.final, aged, fresh)
 			project := filepath.Join(f.repo, "mise.lock")
@@ -365,6 +373,7 @@ checksum = "original"
 		})
 	}
 	t.Run("version-only", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", migrated, migrated, adopted, aged, fresh)
 		output, err := f.run(t)
@@ -377,6 +386,7 @@ checksum = "original"
 		}
 	})
 	t.Run("same-tool-and-different-tool", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", old, strings.ReplaceAll(migrated, newBackend, "github:newowner/widget"), strings.ReplaceAll(adopted, newBackend, "github:newowner/widget"), aged, fresh)
 		otherOld := toolLock("other", "2.0.0", "aqua:elsewhere/other", "2")
@@ -392,6 +402,7 @@ checksum = "original"
 		}
 	})
 	t.Run("no-pending-column", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", migrated, migrated, adopted, aged, aged)
 		output, err := f.run(t)
@@ -404,6 +415,7 @@ checksum = "original"
 		}
 	})
 	t.Run("scope-differences", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", old, migrated, migrated, "[]", "[]")
 		f.states(t, "global", strings.ReplaceAll(old, "1.0.0", "2.0.0"), strings.ReplaceAll(migrated, "1.0.0", "2.0.0"), strings.ReplaceAll(migrated, "1.0.0", "2.0.0"), "[]", "[]")
@@ -418,6 +430,7 @@ checksum = "original"
 	})
 
 	t.Run("scope-backend-differences", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", old, migrated, migrated, "[]", "[]")
 		different := strings.ReplaceAll(migrated, newBackend, "github:elsewhere/widget")
@@ -432,6 +445,7 @@ checksum = "original"
 		}
 	})
 	t.Run("dry-run", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		f.states(t, "project", old, migrated, adopted, aged, fresh)
 		globalBefore := readPolicyLog(t, filepath.Join(f.repo, "files/home/.config/mise/mise.lock"))
@@ -459,6 +473,7 @@ checksum = "original"
 	})
 	for _, scenario := range []string{"global-failure", "migration-version", "source-change"} {
 		t.Run(scenario, func(t *testing.T) {
+			t.Parallel()
 			f := newToolUpdateFixture(t, ruby, gems)
 			f.states(t, "project", old, migrated, adopted, aged, fresh)
 			globalBefore := readPolicyLog(t, filepath.Join(f.repo, "files/home/.config/mise/mise.lock"))
@@ -493,6 +508,7 @@ checksum = "original"
 	}
 
 	t.Run("late-mutation", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		for _, scope := range []string{"project", "global"} {
 			f.states(t, scope, old, migrated, adopted, aged, fresh)
@@ -524,6 +540,7 @@ checksum = "original"
 	})
 	for _, candidate := range []string{"aged", "fresh"} {
 		t.Run("ambiguous-"+candidate+"-candidates", func(t *testing.T) {
+			t.Parallel()
 			f := newToolUpdateFixture(t, ruby, gems)
 			one := toolLock("widget", "1.0.0", oldBackend, "1")
 			two := toolLock("widget", "1.0.0", oldBackend, "latest")
@@ -558,6 +575,7 @@ checksum = "original"
 	}
 
 	t.Run("unambiguous-repeated-versions", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		one := toolLock("widget", "1.0.0", oldBackend, "1")
 		two := toolLock("widget", "1.0.0", oldBackend, "latest")
@@ -575,6 +593,7 @@ checksum = "original"
 	})
 
 	t.Run("quoted-multiple-bindings", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		name := "namespace/widget.with.dot"
 		oldOne := toolLock(name, "v1.0.0", oldBackend, "1")
@@ -595,6 +614,7 @@ checksum = "original"
 	})
 
 	t.Run("multiple-binding-scope-merge", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		one := toolLock("widget", "1.0.0", oldBackend, "1")
 		two := toolLock("widget", "2.0.0", oldBackend, "2")
@@ -612,6 +632,7 @@ checksum = "original"
 	})
 	for _, identity := range []string{"missing", "duplicate", "changed"} {
 		t.Run("ambiguous-"+identity, func(t *testing.T) {
+			t.Parallel()
 			f := newToolUpdateFixture(t, ruby, gems)
 			one := toolLock("widget", "1.0.0", oldBackend, "1")
 			two := toolLock("widget", "2.0.0", oldBackend, "2")
@@ -642,6 +663,7 @@ checksum = "original"
 		})
 	}
 	t.Run("single-binding-specifier-cleanup", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		cleaned := strings.ReplaceAll(migrated, "specifiers = [\"latest\"]", "specifiers = []")
 		f.states(t, "project", old, cleaned, cleaned, "[]", "[]")
@@ -652,6 +674,7 @@ checksum = "original"
 		requireText(t, output, "widget backend")
 	})
 	t.Run("version-policy", func(t *testing.T) {
+		t.Parallel()
 		f := newToolUpdateFixture(t, ruby, gems)
 		type tool struct{ name, from, aged, fresh, locked string }
 		var before, after strings.Builder

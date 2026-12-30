@@ -5,8 +5,24 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
+
+// writeFixture holds ForkLock because a parallel test that forks mid-write
+// inherits the open file, and Linux then refuses to execute it (ETXTBSY).
+func writeFixture(t *testing.T, path string, contents []byte, mode os.FileMode) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	syscall.ForkLock.RLock()
+	err := os.WriteFile(path, contents, mode)
+	syscall.ForkLock.RUnlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
 
 func copyTrackedFiles(t *testing.T, source, dest, nulSeparatedNames string) {
 	t.Helper()
@@ -30,11 +46,6 @@ func copyTrackedFiles(t *testing.T, source, dest, nulSeparatedNames string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(to, contents, info.Mode().Perm()); err != nil {
-			t.Fatal(err)
-		}
+		writeFixture(t, to, contents, info.Mode().Perm())
 	}
 }

@@ -10,12 +10,7 @@ import (
 
 func writePolicyFixture(t *testing.T, path, contents string) {
 	t.Helper()
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(contents), 0o755); err != nil {
-		t.Fatal(err)
-	}
+	writeFixture(t, path, []byte(contents), 0o755)
 }
 
 func readPolicyLog(t *testing.T, path string) string {
@@ -28,6 +23,7 @@ func readPolicyLog(t *testing.T, path string) string {
 }
 
 func TestSetupUsesCommittedToolLocks(t *testing.T) {
+	t.Parallel()
 	temp := t.TempDir()
 	temp, err := filepath.EvalSymlinks(temp)
 	if err != nil {

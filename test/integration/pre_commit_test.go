@@ -10,6 +10,7 @@ import (
 )
 
 func TestPreCommitRejectsSecret(t *testing.T) {
+	t.Parallel()
 	git, err := exec.LookPath("git")
 	if err != nil {
 		t.Fatal(err)

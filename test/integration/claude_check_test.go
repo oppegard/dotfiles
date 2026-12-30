@@ -59,6 +59,7 @@ func (fixture claudeTest) run(t *testing.T, args ...string) (string, error) {
 }
 
 func TestClaudeCheckRequest(t *testing.T) {
+	t.Parallel()
 	fixture := newClaudeTest(t)
 	fixture.stub(t, `
 if IFS= read -r line; then
@@ -88,6 +89,7 @@ printf 'OK\n'
 }
 
 func TestClaudeCheckFailures(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name, source string
 		args         []string
@@ -100,6 +102,7 @@ func TestClaudeCheckFailures(t *testing.T) {
 		{name: "unexpected arguments", source: "echo 'Unexpected invocation'", args: []string{"--timeout", "1"}, want: []string{"Usage: check-claude"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			fixture := newClaudeTest(t)
 			fixture.stub(t, test.source)
 			output, err := fixture.run(t, test.args...)
