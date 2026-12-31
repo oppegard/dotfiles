@@ -2,6 +2,7 @@ package integration
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -12,12 +13,23 @@ import (
 )
 
 func TestDotfBootstrapTwice(t *testing.T) {
-	if os.Getenv("DOTFILES_INTEGRATION_DISPOSABLE") != "1" {
-		if os.Getenv("GITHUB_ACTIONS") == "true" {
-			t.Fatal("CI must declare its disposable runner before running the bootstrap test")
-		}
-		t.Skip("bootstrap changes packages and machine settings; run in a disposable VM with DOTFILES_INTEGRATION_DISPOSABLE=1")
+	guard, err := newBootstrapGuard()
+	if err != nil {
+		t.Fatal(err)
 	}
+	err = guard.run(t.Context(), func() bool {
+		bootstrapTwice(t, guard.checkout, guard.home)
+		return !t.Failed()
+	})
+	if errors.Is(err, errBootstrapNotRequested) {
+		t.Skip("bootstrap changes packages and machine settings; run test/integration/run-disposable in a disposable VM")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func bootstrapTwice(t *testing.T, checkout, home string) {
 	git, err := exec.LookPath("git")
 	if err != nil {
 		t.Fatal(err)
@@ -36,6 +48,9 @@ func TestDotfBootstrapTwice(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := strings.TrimSpace(string(source))
+	if repo != checkout {
+		t.Fatalf("git reports checkout %q, not the authorized checkout %q", repo, checkout)
+	}
 	globalConfig := filepath.Join(repo, "files", "home", ".config", "mise")
 	sourceLock := filepath.Join(globalConfig, "mise.lock")
 	lockFilesCommand := exec.CommandContext(t.Context(), git, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--",
@@ -56,10 +71,6 @@ func TestDotfBootstrapTwice(t *testing.T) {
 	}
 	if _, ok := globalLocks[sourceLock]; !ok {
 		t.Fatalf("global lock %s is missing", sourceLock)
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		t.Fatal(err)
 	}
 	linkPath := filepath.Join(home, ".dotfiles")
 	if link, err := os.Readlink(linkPath); err == nil && link != repo {

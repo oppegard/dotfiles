@@ -84,7 +84,6 @@ jobs:
           - macos-latest
           - ubuntu-26.04
     env:
-      DOTFILES_INTEGRATION_DISPOSABLE: "1"
       GITHUB_TOKEN: ${{ github.token }}
       MISE_ENV: home
 
@@ -102,6 +101,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Require a virtual machine before provisioning
+        if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
+        run: ./test/integration/check-vm
 
       - name: Exclude Cask and MAS packages in CI
         if: ${{ needs.detect-changes.outputs.integration_optional == 'false' && runner.os == 'macOS' }}
@@ -130,4 +133,4 @@ jobs:
 
       - name: Run integration tests
         if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
-        run: mise run test:integration
+        run: ./test/integration/run-disposable

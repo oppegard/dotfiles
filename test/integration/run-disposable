@@ -1,0 +1,43 @@
+#!/bin/bash -p
+# Run the full integration suite, including the destructive bootstrap test.
+# Provision the machine first. Run this only on a VM that you will discard.
+
+set -euo pipefail
+unset CDPATH
+
+checkout=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+home=$(cd -P -- "${HOME:?}" && pwd -P)
+cd -- "$checkout"
+
+confirmation=$(./test/integration/check-vm)
+if [[ "$confirmation" != "check-vm: ok" ]]; then
+	echo "run-disposable: missing VM confirmation" >&2
+	exit 1
+fi
+
+run_id=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+tmp=$(cd -P /tmp && pwd -P)
+grant=$(mktemp -d "$tmp/dotfiles-disposable.XXXXXX")
+cleanup() {
+	rm -f -- "$grant/marker" "$grant/consumed" "$grant/completed"
+	rmdir -- "$grant"
+}
+trap cleanup EXIT
+
+# The guard in bootstrap_guard_test.go parses this exact format. Keep the umask
+# in the subshell so that bootstrap does not inherit it.
+(
+	umask 077
+	printf 'run=%s\nhome=%s\ncheckout=%s\nmarker=%s\nexpires=%s\n' \
+		"$run_id" "$home" "$checkout" "$grant/marker" "$(($(date +%s) + 20 * 60))" >"$grant/marker"
+)
+
+DOTFILES_INTEGRATION_DISPOSABLE=1 \
+	DOTFILES_INTEGRATION_RUN_ID="$run_id" \
+	DOTFILES_INTEGRATION_MARKER="$grant/marker" \
+	mise run test:integration
+
+if [[ ! -f "$grant/completed" || "$(<"$grant/completed")" != "$run_id" ]]; then
+	printf 'run-disposable: the suite passed without completing the bootstrap test\n' >&2
+	exit 1
+fi

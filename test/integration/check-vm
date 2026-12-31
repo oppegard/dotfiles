@@ -1,0 +1,38 @@
+#!/bin/bash -p
+set -u
+
+probe_seconds=10
+
+fail() {
+	printf 'check-vm: %s\n' "$1" >&2
+	exit 1
+}
+
+# The alarm survives exec, including on macOS versions without timeout.
+probe() {
+	/usr/bin/env -i /usr/bin/perl -e "\$SIG{ALRM} = 'DEFAULT'; alarm shift; exec @ARGV; exit 127" \
+		"$probe_seconds" "$@" </dev/null
+}
+
+main() {
+	local os vm environment
+
+	os=$(probe /usr/bin/uname -s) || fail 'cannot identify the OS'
+	case "$os" in
+	Darwin)
+		vm=$(probe /usr/sbin/sysctl -n kern.hv_vmm_present) || fail 'the macOS VM probe failed'
+		[[ "$vm" == 1 ]] || fail "macOS does not report a VM: '$vm'"
+		;;
+	Linux)
+		vm=$(probe /usr/bin/systemd-detect-virt --vm) || fail 'Linux does not report a VM'
+		[[ "$vm" =~ ^[a-z0-9-]+$ && "$vm" != none ]] || fail "unexpected Linux VM type: '$vm'"
+		# The default detector reports the innermost layer, so a container differs.
+		environment=$(probe /usr/bin/systemd-detect-virt) || fail 'the Linux environment probe failed'
+		[[ "$environment" == "$vm" ]] || fail "Linux reports '$environment' inside '$vm'"
+		;;
+	*) fail "unsupported OS: '$os'" ;;
+	esac
+	printf 'check-vm: ok\n'
+}
+
+main
