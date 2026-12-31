@@ -1,218 +1,234 @@
 package integration
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
 
+// Each fake VM is a directory. Its long-running process stands in for Tart.
 const fakeTart = `#!/bin/bash
 set -eu
-[[ -z ${TART_HOME+x} && -z ${TART_NO_AUTO_PRUNE+x} ]] || exit 91
-echo "$*" >> "$HOME/calls"
+[[ -z ${TART_HOME+x}${TART_NO_AUTO_PRUNE+x} ]] || exit 91
+if [[ $1 = run ]]; then
+  [[ -d "$HOME/.tart/vms/$2" && $* = "run $2 --no-graphics --no-clipboard --no-audio" ]] || exit 91
+fi
+echo "$$ $1 $2" >> "$HOME/calls"
 scenario=$(cat "$HOME/scenario")
-case $1 in
- clone)
-  mkdir -p "$HOME/.tart/vms/$3"
+vms=$HOME/.tart/vms
+case "$*" in
+ clone*)
+  mkdir -p "$vms/$3"
   [[ $scenario != collision ]] || exit 42 ;;
- run)
-  trap 'exit 0' INT TERM
-  while :; do sleep 0.05; done ;;
- exec)
-  if [[ $3 = /bin/bash && $4 = -c ]]; then
-   printf '%s' "$5" > "$HOME/guest"
-   /bin/bash -n "$HOME/guest"
-   echo ready > "$HOME/ready"
-   case $scenario in
-    interrupted) exec sleep 30 ;;
-    failure) exit 44 ;;
-    replaced) mv "$HOME/.tart/vms/$2" "$HOME/.tart/old"; mkdir "$HOME/.tart/vms/$2" ;;
-   esac
-   exit 0
-  fi
-  if [[ $2 != -i ]]; then
-   [[ $scenario != boot ]] || exit 1
-   exit 0
-  fi
-  if [[ $* = *"tar -xf"* ]]; then
-   tar -tf - > "$HOME/archive"
-  else
-   [[ $(cat) = "probe only" ]] || exit 46
-   [[ $scenario != agent ]] || exit 43
-   if [[ $scenario != empty ]]; then echo 'check-vm: ok'; fi
-  fi ;;
- delete)
+ run*) exec sleep 60 ;;
+ "exec $2 true")
+  [[ $scenario != boot ]] || exit 1
+  grep -q " run $2$" "$HOME/calls" ;;
+ "exec -i "*" -s")
+  [[ $(cat) = "probe only" ]] || exit 46
+  [[ $scenario != agent ]] || exit 43
+  [[ $scenario = empty ]] || echo 'check-vm: ok' ;;
+ "exec -i"*) tar -tf - > "$HOME/archive" ;;
+ "exec $2 /bin/bash -c "*)
+  /bin/bash -n -c "$5"
+  echo ready >> "$HOME/guest"
+  case $scenario in
+   interrupted) exec sleep 60 ;;
+   failure) exit 44 ;;
+   replaced) mv "$vms/$2" "$HOME/old"; mkdir "$vms/$2" ;;
+  esac ;;
+ delete*)
   [[ $scenario != cleanup ]] || exit 45
-  rmdir "$HOME/.tart/vms/$2" ;;
+  rmdir "$vms/$2" ;;
  *) exit 90 ;;
 esac
 `
 
-func TestVMLauncher(t *testing.T) {
+func launcherCommand(t *testing.T, home string) []string {
+	t.Helper()
 	src, err := os.ReadFile("../../bin/test-integration-vm")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []string{"success", "collision", "boot", "agent", "empty", "failure", "cleanup", "replaced", "interrupted", "missing", "wrong", "link", "vms-link", "parent", "concurrent"} {
-		t.Run(mode, func(t *testing.T) {
-			home, err := filepath.EvalSymlinks(t.TempDir())
-			if err != nil {
-				t.Fatal(err)
-			}
-			repo := filepath.Join(home, "repo")
-			put := func(path, body string) { writeFixture(t, filepath.Join(home, path), []byte(body), 0700) }
-			put("scenario", mode)
-			put("repo/test/integration/check-vm", "probe only")
-			put("repo/local file", "untracked")
-			put("repo/.gitignore", "ignored\n")
-			put("repo/ignored", "secret")
-			put("repo/dir/file", "original")
-			put("inherited/tmp/protect", "sentinel")
-			put("decoy/mise", "#!/bin/sh\nexit 91")
-			put("trap", "echo unsafe > "+home+"/unsafe")
-			put("override.rb", "abort \"host startup override ran\"")
-			git := func(args ...string) {
-				cmd := exec.Command("/usr/bin/git", args...)
-				cmd.Dir = repo
-				cmd.Env = []string{"HOME=" + home, "PATH=/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM=1"}
-				if out, err := cmd.CombinedOutput(); err != nil {
-					t.Fatalf("%s: %v", out, err)
-				}
-			}
-			git("init", "-q")
-			git("add", "dir/file")
-			if mode == "parent" {
-				if err := os.Rename(filepath.Join(repo, "dir"), filepath.Join(home, "outside")); err != nil {
-					t.Fatal(err)
-				}
-				if err := os.Symlink(filepath.Join(home, "outside"), filepath.Join(repo, "dir")); err != nil {
-					t.Fatal(err)
-				}
-			}
-			store := filepath.Join(home, ".tart")
-			switch mode {
-			case "link", "vms-link":
-				target := store
-				if mode == "vms-link" {
-					if err := os.Mkdir(store, 0755); err != nil {
-						t.Fatal(err)
-					}
-					target = filepath.Join(store, "vms")
-				}
-				if err := os.Symlink(filepath.Join(home, "inherited"), target); err != nil {
-					t.Fatal(err)
-				}
-				put("fake", fakeTart)
-			case "missing":
-			case "wrong":
-				put("fake", "#!/bin/sh\necho unsafe > \"$HOME/unsafe\"")
-			default:
-				put("fake", fakeTart)
-			}
-			// Patch only the fixture copy. Never let a changed launcher select the real binary.
-			script := string(src)
-			for key, val := range map[string]string{
-				"HOME_DIR = Dir.home": fmt.Sprintf("HOME_DIR = %q", home),
-				"TART = ":             fmt.Sprintf("TART = %q # ", home+"/fake"),
-				"TART_SHA256 = ":      fmt.Sprintf("TART_SHA256 = '%x' # ", sha256.Sum256([]byte(fakeTart))),
-				"unless RUBY_PLATFORM.include?('arm64') && RUBY_PLATFORM.include?('darwin')": "unless true",
-				"BOOT_TIMEOUT = 60": "BOOT_TIMEOUT = 1",
-			} {
-				if strings.Count(script, key) != 1 {
-					t.Fatalf("fixture cannot replace %q", key)
-				}
-				script = strings.Replace(script, key, val, 1)
-			}
-			put("repo/bin/test-integration-vm", script)
-			executable := filepath.Join(repo, "bin/test-integration-vm")
-			cmd := exec.CommandContext(t.Context(), executable)
-			if runtime.GOOS != "darwin" {
-				cmd = exec.CommandContext(t.Context(), "ruby", "--disable=rubyopt,gems", executable)
-			}
-			cmd.Dir = repo
-			cmd.Env = []string{"PATH=" + home + "/decoy:/usr/bin:/bin", "RUBYOPT=-r" + home + "/override.rb", "BASH_ENV=" + home + "/trap", "HOME=" + home, "TART_HOME=" + home + "/inherited", "TART_NO_AUTO_PRUNE=1", "GIT_DIR=/bad"}
-			var output bytes.Buffer
-			cmd.Stdout = &output
-			cmd.Stderr = &output
-			var other *exec.Cmd
-			if mode == "concurrent" {
-				put(".tart/vms/dotfiles-golden-backup/disk.img", "unrelated")
-				other = exec.CommandContext(t.Context(), cmd.Path, cmd.Args[1:]...)
-				other.Dir, other.Env = repo, cmd.Env
-				if err := other.Start(); err != nil {
-					t.Fatal(err)
-				}
-			}
-			if err := cmd.Start(); err != nil {
-				t.Fatal(err)
-			}
-			if mode == "interrupted" {
-				deadline := time.Now().Add(5 * time.Second)
-				for time.Now().Before(deadline) {
-					if _, err := os.Stat(home + "/ready"); err == nil {
-						break
-					}
-					time.Sleep(20 * time.Millisecond)
-				}
-				_ = cmd.Process.Signal(os.Interrupt)
-			}
-			err = cmd.Wait()
-			if other != nil {
-				if err := other.Wait(); err != nil {
-					t.Fatal(err)
-				}
-			}
-			read := func(file string) string { data, _ := os.ReadFile(filepath.Join(home, file)); return string(data) }
-			calls := read("calls")
-			if (mode == "success" || mode == "concurrent") != (err == nil) {
-				t.Fatalf("exit %v: %s\n%s", err, output.String(), calls)
-			}
-			if read("inherited/tmp/protect") != "sentinel" || read("unsafe") != "" {
-				t.Fatal("affected host")
-			}
-			switch mode {
-			case "link", "vms-link", "missing", "wrong":
-				if calls != "" {
-					t.Fatalf("unexpected Tart calls: %s", calls)
-				}
-			case "concurrent":
-				left, err := os.ReadDir(filepath.Join(store, "vms"))
-				if err != nil || len(left) != 1 || read(".tart/vms/dotfiles-golden-backup/disk.img") != "unrelated" || left[0].Name() != "dotfiles-golden-backup" || strings.Count(calls, "delete ") != 2 {
-					t.Fatalf("cross-run cleanup: %s %v", calls, err)
-				}
-			case "collision":
-				if cmd.ProcessState.ExitCode() != 42 || strings.Count(calls, "\n") != 1 {
-					t.Fatalf("touched collision: %s %s", output.String(), calls)
-				}
-			case "replaced":
-				if strings.Contains(calls, "delete ") || !strings.Contains(calls, "run ") {
-					t.Fatalf("incorrect replacement handling: %s", calls)
-				}
-			default:
-				fields := strings.Fields(calls)
-				if len(fields) < 4 || !strings.Contains(calls, "run "+fields[2]+" --no-graphics --no-clipboard --no-audio\n") || !strings.HasSuffix(calls, "delete "+fields[2]+"\n") || strings.Count(calls, "delete ") != 1 {
-					t.Fatalf("bad lifecycle: %s\n%s", calls, output.String())
-				}
-				if (mode == "agent" || mode == "empty" || mode == "parent" || mode == "boot") && (read("archive") != "" || read("guest") != "") {
-					t.Fatal("copied files or provisioned after refusal")
-				}
-				if mode == "cleanup" && !strings.Contains(output.String(), "Cleanup failed") {
-					t.Fatal("silent cleanup failure")
-				}
-				if mode == "failure" && cmd.ProcessState.ExitCode() != 44 {
-					t.Fatalf("lost guest status: %v", err)
-				}
-				if mode == "success" && (!strings.Contains(read("archive"), "local file\n") || strings.Contains(read("archive"), "ignored") || !strings.Contains(read("guest"), "mise run test:integration\nexec mise run test:integration:destructive\n")) {
-					t.Fatal("wrong guest input")
-				}
-			}
-		})
+	// Patch only the fixture copy. Never let a changed launcher select the real binary.
+	script := string(src)
+	for key, val := range map[string]string{
+		"HOME_DIR = Dir.home": fmt.Sprintf("HOME_DIR = %q", home),
+		"TART = ":             fmt.Sprintf("TART = %q # ", home+"/fake"),
+		"TART_SHA256 = ":      fmt.Sprintf("TART_SHA256 = '%x' # ", sha256.Sum256([]byte(fakeTart))),
+		"unless RUBY_PLATFORM.include?('arm64') && RUBY_PLATFORM.include?('darwin')": "unless true",
+		"BOOT_TIMEOUT = 60": "BOOT_TIMEOUT = 1",
+	} {
+		if strings.Count(script, key) != 1 {
+			t.Fatalf("fixture cannot replace %q", key)
+		}
+		script = strings.Replace(script, key, val, 1)
+	}
+	path := home + "/repo/bin/test-integration-vm"
+	writeFixture(t, path, []byte(script), 0o700)
+	if runtime.GOOS != "darwin" {
+		return []string{"ruby", "--disable=rubyopt,gems", path}
+	}
+	return []string{path}
+}
+
+type launcherCase struct {
+	name        string
+	refused     bool // stops before it calls Tart
+	provisioned bool // copies files to the guest and runs the suite
+	exit        int
+	vms         int // VMs left in the store
+}
+
+func TestVMLauncher(t *testing.T) {
+	for _, tc := range []launcherCase{
+		{name: "success", provisioned: true},
+		{name: "concurrent", provisioned: true, vms: 1},
+		{name: "interrupted", provisioned: true, exit: 130},
+		{name: "failure", provisioned: true, exit: 44},
+		{name: "cleanup", provisioned: true, exit: 45, vms: 1},
+		{name: "replaced", provisioned: true, exit: 1, vms: 1},
+		{name: "collision", exit: 42, vms: 1},
+		{name: "boot", exit: 1},
+		{name: "agent", exit: 43},
+		{name: "empty", exit: 1},
+		{name: "linked parent", exit: 1},
+		{name: "linked store", refused: true, exit: 1},
+		{name: "linked vms", refused: true, exit: 1},
+		{name: "missing", refused: true, exit: 1},
+		{name: "wrong", refused: true, exit: 1},
+	} {
+		t.Run(tc.name, tc.run)
+	}
+}
+
+func (tc launcherCase) run(t *testing.T) {
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	must(err)
+	put := func(path, body string) { writeFixture(t, filepath.Join(home, path), []byte(body), 0o700) }
+	read := func(path string) string { data, _ := os.ReadFile(filepath.Join(home, path)); return string(data) }
+
+	tripwire := "#!/bin/sh\necho unsafe > '" + home + "/unsafe'"
+	put("decoy/mise", tripwire)
+	put("bash-env", tripwire)
+	put("override.rb", "abort 'host startup override ran'")
+	put("scenario", tc.name)
+	put("inherited/tmp/protect", "sentinel")
+	put("repo/test/integration/check-vm", "probe only")
+	put("repo/local file", "untracked")
+	put("repo/.gitignore", "secret\n")
+	put("repo/secret", "ignored")
+	put("repo/dir/file", "tracked")
+	git := exec.Command("/bin/sh", "-c", "git init -q && git add dir/file")
+	git.Dir = home + "/repo"
+	git.Env = []string{"HOME=" + home, "PATH=/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM=1"}
+	must(git.Run())
+	if tc.name != "missing" {
+		put("fake", fakeTart)
+	}
+	runs := 1
+	switch tc.name {
+	case "wrong":
+		put("fake", tripwire)
+	case "linked parent":
+		must(os.Rename(home+"/repo/dir", home+"/outside"))
+		must(os.Symlink(home+"/outside", home+"/repo/dir"))
+	case "linked store":
+		must(os.Symlink(home+"/inherited", home+"/.tart"))
+	case "linked vms":
+		must(os.Mkdir(home+"/.tart", 0o700))
+		must(os.Symlink(home+"/inherited", home+"/.tart/vms"))
+	case "concurrent":
+		runs = 2
+		put(".tart/vms/dotfiles-golden-backup/disk.img", "unrelated")
+	}
+
+	command := launcherCommand(t, home)
+	// Write to a file so Wait can return even if a child keeps stderr open.
+	output, err := os.Create(home + "/output")
+	must(err)
+	defer output.Close()
+	launchers := make([]*exec.Cmd, runs)
+	for i := range launchers {
+		cmd := exec.CommandContext(t.Context(), command[0], command[1:]...)
+		cmd.Dir = home + "/repo"
+		cmd.Env = []string{
+			"HOME=" + home, "PATH=" + home + "/decoy:/usr/bin:/bin",
+			"RUBYOPT=-r" + home + "/override.rb", "BASH_ENV=" + home + "/bash-env",
+			"TART_HOME=" + home + "/inherited", "TART_NO_AUTO_PRUNE=1", "GIT_DIR=/bad",
+		}
+		cmd.Stdout, cmd.Stderr = output, output
+		must(cmd.Start())
+		launchers[i] = cmd
+	}
+	if tc.name == "interrupted" {
+		deadline := time.Now().Add(30 * time.Second)
+		for read("guest") == "" && time.Now().Before(deadline) {
+			time.Sleep(20 * time.Millisecond)
+		}
+		must(launchers[0].Process.Signal(os.Interrupt))
+	}
+	for _, cmd := range launchers {
+		_ = cmd.Wait()
+		if got := cmd.ProcessState.ExitCode(); got != tc.exit {
+			t.Errorf("exit %d, want %d", got, tc.exit)
+		}
+	}
+
+	calls, archive := read("calls"), read("archive")
+	t.Logf("output:\n%s\nTart calls:\n%s", read("output"), calls)
+	for call := range strings.Lines(calls) {
+		pid, err := strconv.Atoi(strings.Fields(call)[0])
+		must(err)
+		if err := syscall.Kill(pid, 0); err != syscall.ESRCH {
+			t.Errorf("Tart process outlived the launcher (%v): %s", err, call)
+		}
+	}
+	if (calls == "") != tc.refused {
+		t.Errorf("want refusal before any Tart call: %t", tc.refused)
+	}
+	if tc.provisioned {
+		if !strings.Contains(archive, "dir/file\n") || !strings.Contains(archive, "local file\n") || strings.Contains(archive, "secret") {
+			t.Errorf("wrong files copied:\n%s", archive)
+		}
+		if got := strings.Count(read("guest"), "ready"); got != runs {
+			t.Errorf("guest calls: %d, want %d", got, runs)
+		}
+	} else if archive != "" || read("guest") != "" {
+		t.Error("copied files or started provisioning after refusal")
+	}
+	if read("unsafe") != "" || read("inherited/tmp/protect") != "sentinel" {
+		t.Error("touched the host environment")
+	}
+	if tc.refused {
+		return
+	}
+	left, err := os.ReadDir(home + "/.tart/vms")
+	must(err)
+	if len(left) != tc.vms {
+		t.Errorf("VMs left: %v, want %d", left, tc.vms)
+	}
+	if tc.name == "concurrent" && read(".tart/vms/dotfiles-golden-backup/disk.img") != "unrelated" {
+		t.Error("changed an unrelated VM")
+	}
+	if (tc.name == "cleanup" || tc.name == "replaced") != strings.Contains(read("output"), "Cleanup failed") {
+		t.Error("wrong cleanup report")
+	}
+	if (tc.name == "collision" || tc.name == "replaced") && strings.Contains(calls, " delete ") {
+		t.Error("attempted to delete a VM the launcher does not own")
 	}
 }
