@@ -1,8 +1,9 @@
-package integration
+//go:build destructive
+
+package destructive
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -12,24 +13,23 @@ import (
 	"testing"
 )
 
-func TestDotfBootstrapTwice(t *testing.T) {
-	guard, err := newBootstrapGuard()
+func bootstrapTwice(t *testing.T) {
+	home, err := os.UserHomeDir()
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = guard.run(t.Context(), func() bool {
-		bootstrapTwice(t, guard.checkout, guard.home)
-		return !t.Failed()
-	})
-	if errors.Is(err, errBootstrapNotRequested) {
-		t.Skip("bootstrap changes packages and machine settings; run test/integration/run-disposable in a disposable VM")
-	}
+	home, err = filepath.EvalSymlinks(home)
 	if err != nil {
 		t.Fatal(err)
 	}
-}
-
-func bootstrapTwice(t *testing.T, checkout, home string) {
+	checkout, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkout, err = filepath.EvalSymlinks(checkout)
+	if err != nil {
+		t.Fatal(err)
+	}
 	git, err := exec.LookPath("git")
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func bootstrapTwice(t *testing.T, checkout, home string) {
 	}
 	repo := strings.TrimSpace(string(source))
 	if repo != checkout {
-		t.Fatalf("git reports checkout %q, not the authorized checkout %q", repo, checkout)
+		t.Fatalf("git reports checkout %q, not this checkout %q", repo, checkout)
 	}
 	globalConfig := filepath.Join(repo, "files", "home", ".config", "mise")
 	sourceLock := filepath.Join(globalConfig, "mise.lock")

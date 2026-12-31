@@ -5,12 +5,11 @@ ENV.clear
 HOME_DIR = Dir.home
 TART = "#{HOME_DIR}/.local/share/mise/installs/tart/2.43.0/tart.app/Contents/MacOS/tart"
 TART_SHA256 = 'e507f4c21a5711ec1164c9117f05bdc9558d7bb1e7cda08d0f99ca803baee402'
-STORE = "#{HOME_DIR}/Library/Caches/dotfiles-tart"
+STORE = "#{HOME_DIR}/.tart"
 BASE = 'ghcr.io/cirruslabs/macos-tahoe-base@sha256:f747a1980f560701c3f91ea5559371df4d12d2ff78a4b0bf34ba2d48135bb51a'
 BOOT_TIMEOUT = 60
 
-ENV.update('HOME' => HOME_DIR, 'PATH' => '/usr/bin:/bin:/usr/sbin:/sbin',
-           'TART_HOME' => STORE, 'TART_NO_AUTO_PRUNE' => '1', 'COPYFILE_DISABLE' => '1')
+ENV.update('HOME' => HOME_DIR, 'PATH' => '/usr/bin:/bin:/usr/sbin:/sbin', 'COPYFILE_DISABLE' => '1')
 File.umask(0077)
 Dir.chdir(File.expand_path('..', __dir__))
 
@@ -20,31 +19,10 @@ def capture(*args)
   output
 end
 
-def directory_id(path, private_dir: false)
+def directory_id(path)
   stat = File.lstat(path)
-  mask = private_dir ? 0077 : 0022
-  abort "Unsafe directory: #{path}" unless stat.directory? && stat.owned? && (stat.mode & mask).zero?
+  abort "Unsafe directory: #{path}" unless stat.directory? && stat.owned? && (stat.mode & 0022).zero?
   [stat.dev, stat.ino]
-end
-
-def prepare_store
-  directory_id("#{HOME_DIR}/Library")
-  directory_id("#{HOME_DIR}/Library/Caches")
-  marker = "#{STORE}/.dotfiles-v1"
-  unless File.exist?(STORE)
-    Dir.mkdir(STORE, 0700)
-    File.open(marker, 'wx') { |file| file.write("dotfiles-v1\n") }
-  end
-  id = directory_id(STORE, private_dir: true)
-  stat = File.lstat(marker)
-  abort "Unrecognized Tart home: #{STORE}" unless stat.file? && stat.owned? &&
-    (stat.mode & 0077).zero? && File.read(marker, 14) == "dotfiles-v1\n"
-  %w[tmp cache vms].each do |name|
-    path = "#{STORE}/#{name}"
-    Dir.mkdir(path, 0700) unless File.exist?(path)
-    directory_id(path, private_dir: true)
-  end
-  id
 end
 
 def working_tree
@@ -146,7 +124,8 @@ def run_suite(vm)
     HOMEBREW_BUNDLE_CASK_SKIP=$(brew bundle list --cask --file=Brewfile)
     export HOMEBREW_BUNDLE_CASK_SKIP
     brew bundle install --file=Brewfile --no-upgrade
-    exec test/integration/run-disposable
+    mise run test:integration
+    exec mise run test:integration:destructive
   GUEST
 ensure
   stop_child(probe)
@@ -159,21 +138,23 @@ abort "Requires preinstalled Tart 2.43.0 at #{TART}" unless File.executable?(TAR
 %w[test test/integration test/integration/check-vm].each do |part|
   abort "Unsafe probe: #{part}" if File.symlink?(part)
 end
-store_id = prepare_store
+[STORE, "#{STORE}/vms", "#{STORE}/cache", "#{STORE}/tmp"].each do |dir|
+  directory_id(dir) if File.exist?(dir) || File.symlink?(dir)
+end
 vm = "dotfiles-run-#{Random.urandom(16).unpack1('H*')}"
 path = "#{STORE}/vms/#{vm}"
 warn "Disposable VM: #{path}"
 %w[INT HUP TERM].each { |sig| Signal.trap(sig) { exit(128 + Signal.list.fetch(sig)) } }
 run(TART, 'clone', BASE, vm, timeout: 1800)
-owned = directory_id(path)
+directories = [STORE, "#{STORE}/vms", path]
+owned = directories.map { |dir| directory_id(dir) }
 begin
   run_suite(vm)
 ensure
   %w[INT HUP TERM].each { |sig| Signal.trap(sig, 'IGNORE') }
   failed = $!
   begin
-    abort 'Ownership changed' unless directory_id(STORE, private_dir: true) == store_id &&
-      directory_id(path) == owned
+    abort 'Ownership changed' unless directories.map { |dir| directory_id(dir) } == owned
     run(TART, 'delete', vm)
   rescue SystemExit, SystemCallError
     warn "Cleanup failed. Inspect #{path}"

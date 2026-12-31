@@ -102,10 +102,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Require a virtual machine before provisioning
-        if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
-        run: ./test/integration/check-vm
-
       - name: Exclude Cask and MAS packages in CI
         if: ${{ needs.detect-changes.outputs.integration_optional == 'false' && runner.os == 'macOS' }}
         run: echo 'MISE_SYSTEM_PACKAGES_MANAGERS=brew' >> "$GITHUB_ENV"
@@ -133,4 +129,8 @@ jobs:
 
       - name: Run integration tests
         if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
-        run: ./test/integration/run-disposable
+        run: mise run test:integration
+
+      - name: Run destructive bootstrap tests
+        if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
+        run: mise run test:integration:destructive
