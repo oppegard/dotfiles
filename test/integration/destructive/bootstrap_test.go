@@ -1,9 +1,12 @@
 //go:build destructive
 
+// Package destructive holds tests that change packages and machine settings.
+// Run it only on a VM that you will discard.
 package destructive
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -11,9 +14,11 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
-func bootstrapTwice(t *testing.T) {
+func TestDotfBootstrapTwice(t *testing.T) {
+	requireVM(t)
 	home, err := os.UserHomeDir()
 	if err != nil {
 		t.Fatal(err)
@@ -212,5 +217,23 @@ func bootstrapTwice(t *testing.T) {
 			})
 		}
 		t.Logf("dotf run %d completed", run)
+	}
+}
+
+func requireVM(t *testing.T) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "../check-vm")
+	cmd.Env = []string{}
+	cmd.WaitDelay = time.Second
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	output, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("VM check failed: %v: %s", err, bytes.TrimSpace(stderr.Bytes()))
+	}
+	if string(output) != "check-vm: ok\n" {
+		t.Fatalf("VM check returned %q", output)
 	}
 }
