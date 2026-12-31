@@ -1,4 +1,6 @@
-package integration
+//go:build destructive
+
+package destructive
 
 import (
 	"bytes"

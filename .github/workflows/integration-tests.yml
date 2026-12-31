@@ -84,7 +84,6 @@ jobs:
           - macos-latest
           - ubuntu-26.04
     env:
-      DOTFILES_INTEGRATION_DISPOSABLE: "1"
       GITHUB_TOKEN: ${{ github.token }}
       MISE_ENV: home
 
@@ -131,3 +130,7 @@ jobs:
       - name: Run integration tests
         if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
         run: mise run test:integration
+
+      - name: Run destructive bootstrap tests
+        if: ${{ needs.detect-changes.outputs.integration_optional == 'false' }}
+        run: mise run test:integration:destructive

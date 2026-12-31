@@ -1,7 +1,12 @@
-package integration
+//go:build destructive
+
+// Package destructive holds tests that change packages and machine settings.
+// Run it only on a VM that you will discard.
+package destructive
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -9,14 +14,26 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDotfBootstrapTwice(t *testing.T) {
-	if os.Getenv("DOTFILES_INTEGRATION_DISPOSABLE") != "1" {
-		if os.Getenv("GITHUB_ACTIONS") == "true" {
-			t.Fatal("CI must declare its disposable runner before running the bootstrap test")
-		}
-		t.Skip("bootstrap changes packages and machine settings; run in a disposable VM with DOTFILES_INTEGRATION_DISPOSABLE=1")
+	requireVM(t)
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	home, err = filepath.EvalSymlinks(home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkout, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkout, err = filepath.EvalSymlinks(checkout)
+	if err != nil {
+		t.Fatal(err)
 	}
 	git, err := exec.LookPath("git")
 	if err != nil {
@@ -36,6 +53,9 @@ func TestDotfBootstrapTwice(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := strings.TrimSpace(string(source))
+	if repo != checkout {
+		t.Fatalf("git reports checkout %q, not this checkout %q", repo, checkout)
+	}
 	globalConfig := filepath.Join(repo, "files", "home", ".config", "mise")
 	sourceLock := filepath.Join(globalConfig, "mise.lock")
 	lockFilesCommand := exec.CommandContext(t.Context(), git, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--",
@@ -56,10 +76,6 @@ func TestDotfBootstrapTwice(t *testing.T) {
 	}
 	if _, ok := globalLocks[sourceLock]; !ok {
 		t.Fatalf("global lock %s is missing", sourceLock)
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		t.Fatal(err)
 	}
 	linkPath := filepath.Join(home, ".dotfiles")
 	if link, err := os.Readlink(linkPath); err == nil && link != repo {
@@ -185,8 +201,6 @@ func TestDotfBootstrapTwice(t *testing.T) {
 				}
 			})
 			t.Run(fmt.Sprintf("spotlight_exclusions_after_run_%d", run), func(t *testing.T) {
-				// The spotlight:exclude task fails on an unlisted exclusion, so
-				// any entry here proves that the post-tools hook ran the task.
 				cmd := exec.CommandContext(t.Context(), mise, "exec", "--", "mdexclude", "list")
 				cmd.Dir = home
 				cmd.Env = commandEnv
@@ -197,11 +211,29 @@ func TestDotfBootstrapTwice(t *testing.T) {
 					t.Fatalf("cannot list Spotlight exclusions: %v\n%s", err, stderr.String())
 				}
 				if strings.TrimSpace(string(excluded)) == "" {
-					t.Fatal("bootstrap left no Spotlight exclusions; the post-tools hook did not run spotlight:exclude")
+					t.Fatal("bootstrap left no Spotlight exclusions")
 				}
 				t.Logf("Spotlight excludes:\n%s", excluded)
 			})
 		}
 		t.Logf("dotf run %d completed", run)
+	}
+}
+
+func requireVM(t *testing.T) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "../check-vm")
+	cmd.Env = []string{}
+	cmd.WaitDelay = time.Second
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	output, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("VM check failed: %v: %s", err, bytes.TrimSpace(stderr.Bytes()))
+	}
+	if string(output) != "check-vm: ok\n" {
+		t.Fatalf("VM check returned %q", output)
 	}
 }

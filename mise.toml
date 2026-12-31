@@ -41,8 +41,13 @@ run = "hk fix --all"
 
 
 [tasks."test:integration"]
-description = "Run Go integration tests; bootstrap needs a disposable machine"
+description = "Run integration tests without bootstrapping the machine"
 run = "go test -v -count=1 -timeout=20m ./test/integration"
+
+
+[tasks."test:integration:destructive"]
+description = "Bootstrap a disposable VM twice, changing its home and system settings"
+run = "go test -v -count=1 -timeout=20m -tags=destructive ./test/integration/destructive"
 
 
 [task_templates.macos-only]
