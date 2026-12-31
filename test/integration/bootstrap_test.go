@@ -196,8 +196,6 @@ func bootstrapTwice(t *testing.T, checkout, home string) {
 				}
 			})
 			t.Run(fmt.Sprintf("spotlight_exclusions_after_run_%d", run), func(t *testing.T) {
-				// The spotlight:exclude task fails on an unlisted exclusion, so
-				// any entry here proves that the post-tools hook ran the task.
 				cmd := exec.CommandContext(t.Context(), mise, "exec", "--", "mdexclude", "list")
 				cmd.Dir = home
 				cmd.Env = commandEnv
@@ -208,7 +206,7 @@ func bootstrapTwice(t *testing.T, checkout, home string) {
 					t.Fatalf("cannot list Spotlight exclusions: %v\n%s", err, stderr.String())
 				}
 				if strings.TrimSpace(string(excluded)) == "" {
-					t.Fatal("bootstrap left no Spotlight exclusions; the post-tools hook did not run spotlight:exclude")
+					t.Fatal("bootstrap left no Spotlight exclusions")
 				}
 				t.Logf("Spotlight excludes:\n%s", excluded)
 			})

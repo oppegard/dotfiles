@@ -1,0 +1,183 @@
+#!/usr/bin/ruby --disable=rubyopt,gems
+# frozen_string_literal: true
+
+ENV.clear
+HOME_DIR = Dir.home
+TART = "#{HOME_DIR}/.local/share/mise/installs/tart/2.43.0/tart.app/Contents/MacOS/tart"
+TART_SHA256 = 'e507f4c21a5711ec1164c9117f05bdc9558d7bb1e7cda08d0f99ca803baee402'
+STORE = "#{HOME_DIR}/Library/Caches/dotfiles-tart"
+BASE = 'ghcr.io/cirruslabs/macos-tahoe-base@sha256:f747a1980f560701c3f91ea5559371df4d12d2ff78a4b0bf34ba2d48135bb51a'
+BOOT_TIMEOUT = 60
+
+ENV.update('HOME' => HOME_DIR, 'PATH' => '/usr/bin:/bin:/usr/sbin:/sbin',
+           'TART_HOME' => STORE, 'TART_NO_AUTO_PRUNE' => '1', 'COPYFILE_DISABLE' => '1')
+File.umask(0077)
+Dir.chdir(File.expand_path('..', __dir__))
+
+def capture(*args)
+  output = IO.popen(args, 'rb', &:read)
+  abort "#{args.first} failed" unless $?.success?
+  output
+end
+
+def directory_id(path, private_dir: false)
+  stat = File.lstat(path)
+  mask = private_dir ? 0077 : 0022
+  abort "Unsafe directory: #{path}" unless stat.directory? && stat.owned? && (stat.mode & mask).zero?
+  [stat.dev, stat.ino]
+end
+
+def prepare_store
+  directory_id("#{HOME_DIR}/Library")
+  directory_id("#{HOME_DIR}/Library/Caches")
+  marker = "#{STORE}/.dotfiles-v1"
+  unless File.exist?(STORE)
+    Dir.mkdir(STORE, 0700)
+    File.open(marker, 'wx') { |file| file.write("dotfiles-v1\n") }
+  end
+  id = directory_id(STORE, private_dir: true)
+  stat = File.lstat(marker)
+  abort "Unrecognized Tart home: #{STORE}" unless stat.file? && stat.owned? &&
+    (stat.mode & 0077).zero? && File.read(marker, 14) == "dotfiles-v1\n"
+  %w[tmp cache vms].each do |name|
+    path = "#{STORE}/#{name}"
+    Dir.mkdir(path, 0700) unless File.exist?(path)
+    directory_id(path, private_dir: true)
+  end
+  id
+end
+
+def working_tree
+  paths = capture('/usr/bin/git', '-c', 'core.fsmonitor=false', 'ls-files',
+                  '-z', '-co', '--exclude-standard').split("\0")
+  paths.select! do |path|
+    parent = File.dirname(path)
+    while parent != '.'
+      abort "Refusing symlinked parent: #{parent}" if File.symlink?(parent)
+      parent = File.dirname(parent)
+    end
+    File.symlink?(path) || File.file?(path)
+  end
+  paths.join("\0") + "\0"
+end
+
+def stop_child(child)
+  return unless child&.alive?
+  Process.kill('TERM', child.pid)
+  return if child.join(5)
+  Process.kill('KILL', child.pid)
+  abort "Could not reap #{child.pid}" unless child.join(5)
+rescue Errno::ESRCH
+  child.join(5)
+end
+
+def run(*args, timeout: 60, **io)
+  child = Process.detach(spawn(*args, **io))
+  abort "Timed out: #{args.first} #{args[1]}" unless child.join(timeout)
+  status = child.value
+  exit(status.exitstatus || 128 + status.termsig) unless status.success?
+ensure
+  stop_child(child)
+end
+
+def send_input(data, *args, **io)
+  IO.pipe do |reader, writer|
+    feed = Thread.new do
+      writer.write(data)
+    ensure
+      writer.close
+    end
+    run(*args, in: reader, **io)
+    reader.close
+    feed.value
+  end
+end
+
+def copy_tree(vm, paths)
+  IO.pipe do |reader, writer|
+    extract = 'set -eu; mkdir "$HOME/dotfiles"; cd "$HOME/dotfiles"; tar -xf -'
+    guest = Process.detach(spawn(TART, 'exec', '-i', vm, 'bash', '-c', extract, in: reader))
+    reader.close
+    begin
+      send_input(paths, '/usr/bin/tar', '--null', '--no-recursion', '-T', '-', '-cf', '-', out: writer)
+      writer.close
+      abort 'Guest extraction failed' unless guest.join(60) && guest.value.success?
+    ensure
+      stop_child(guest)
+    end
+  end
+end
+
+def verify_guest(vm)
+  IO.pipe do |reader, writer|
+    run(TART, 'exec', '-i', vm, '/bin/bash', '-p', '-s', in: 'test/integration/check-vm', out: writer)
+    writer.close
+    abort 'Missing VM confirmation' unless reader.read == "check-vm: ok\n"
+  end
+end
+
+def run_suite(vm)
+  boot = Process.detach(spawn(TART, 'run', vm, '--no-graphics', '--no-clipboard', '--no-audio', out: File::NULL))
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + BOOT_TIMEOUT
+  probe = nil
+  loop do
+    abort 'VM stopped during boot' unless boot.alive?
+    abort 'VM did not boot' if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
+    probe = Process.detach(spawn(TART, 'exec', vm, 'true', err: File::NULL))
+    break if probe.join(5) && probe.value.success?
+    stop_child(probe)
+    sleep 0.25
+  end
+  verify_guest(vm)
+  copy_tree(vm, working_tree)
+  run(TART, 'exec', vm, '/bin/bash', '-c', <<~'GUEST', timeout: 2400)
+    set -euo pipefail
+    cd "$HOME/dotfiles"
+    git init -q
+    git add -A
+    git -c user.name=vm -c user.email=vm@localhost commit -qm "working tree"
+    export PATH=$HOME/.local/bin:/opt/homebrew/bin:$PATH
+    export MISE_ENV=home MISE_SYSTEM_PACKAGES_MANAGERS=brew MISE_YES=1
+    export MISE_DATA_DIR=$HOME/.local/share/mise MISE_CACHE_DIR=$HOME/.cache/mise
+    export HOMEBREW_NO_AUTO_UPDATE=1 NONINTERACTIVE=1
+    curl -fsSL https://mise.run | MISE_VERSION=v2026.12.15 sh
+    mise trust -q
+    mise install
+    HOMEBREW_BUNDLE_CASK_SKIP=$(brew bundle list --cask --file=Brewfile)
+    export HOMEBREW_BUNDLE_CASK_SKIP
+    brew bundle install --file=Brewfile --no-upgrade
+    exec test/integration/run-disposable
+  GUEST
+ensure
+  stop_child(probe)
+  stop_child(boot)
+end
+
+abort 'Requires an Apple silicon Mac' unless RUBY_PLATFORM.include?('arm64') && RUBY_PLATFORM.include?('darwin')
+abort "Requires preinstalled Tart 2.43.0 at #{TART}" unless File.executable?(TART) &&
+  capture('/usr/bin/shasum', '-a', '256', TART).split.first == TART_SHA256
+%w[test test/integration test/integration/check-vm].each do |part|
+  abort "Unsafe probe: #{part}" if File.symlink?(part)
+end
+store_id = prepare_store
+vm = "dotfiles-run-#{Random.urandom(16).unpack1('H*')}"
+path = "#{STORE}/vms/#{vm}"
+warn "Disposable VM: #{path}"
+%w[INT HUP TERM].each { |sig| Signal.trap(sig) { exit(128 + Signal.list.fetch(sig)) } }
+run(TART, 'clone', BASE, vm, timeout: 1800)
+owned = directory_id(path)
+begin
+  run_suite(vm)
+ensure
+  %w[INT HUP TERM].each { |sig| Signal.trap(sig, 'IGNORE') }
+  failed = $!
+  begin
+    abort 'Ownership changed' unless directory_id(STORE, private_dir: true) == store_id &&
+      directory_id(path) == owned
+    run(TART, 'delete', vm)
+  rescue SystemExit, SystemCallError
+    warn "Cleanup failed. Inspect #{path}"
+    raise failed if failed
+    raise
+  end
+end

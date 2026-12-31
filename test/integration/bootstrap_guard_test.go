@@ -16,7 +16,6 @@ import (
 	"time"
 )
 
-// run-disposable sets these variables together. It is the only issuer of grants.
 const (
 	bootstrapFlagEnv        = "DOTFILES_INTEGRATION_DISPOSABLE"
 	bootstrapRunIDEnv       = "DOTFILES_INTEGRATION_RUN_ID"
